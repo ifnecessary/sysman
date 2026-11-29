@@ -1,23 +1,20 @@
 package sysman.classes;
 
 import java.io.IOException;
-import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.net.Socket;
 
+
 public class OutData implements Serializable {
-    public String proto;
+    private static final long serialVersionUID = 1L;
+    // client will track previously requested proto so no need to resend
     public int dataLength;
-    private byte[] data;
-    public OutData(String proto, int dataLength, byte[] data) {
-        this.proto = proto;
+    private byte[] dataBytes;
+
+    public OutData( int dataLength, byte[] bytes) {
         this.dataLength = dataLength;
-        this.data = data;
-    }
-    public byte[] getData() {
-        // caller cant modify og object.
-        return this.data.clone();
+        this.dataBytes = bytes;
     }
 
     // sending serialized object.

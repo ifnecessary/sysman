@@ -3,6 +3,6 @@ package sysman.classes;
 import java.io.Serializable;
 
 public class InData implements Serializable {
-    String proto;
-
+    private static final long serialVersionUID = 1L;
+    public int code;
 }

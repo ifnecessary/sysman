@@ -1,24 +1,28 @@
 package sysman.classes;
 
 
-import sysman.interfaces.Protocol;
-
 import java.io.ObjectInputStream;
 import java.net.*;
 
 import java.io.IOException;
 
 
-public class Server implements Protocol {
+public class Server extends Protocol {
     private boolean quit = false;
     private ServerSocket serverSocket;
     private Socket connection;
     public Server(String ip, int port) {
+        registerApis();
         try {
             serverSocket = new ServerSocket();
             configure(ip,port);
+            System.out.println("[*] Service has been started!");
+            System.out.println("[*] Waiting for connection...");
             connEstab();
-
+            System.out.println("[*] Connection has been established!");
+            System.out.println("[*] Waiting for request code...");
+            run();
+            closeConnection();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -40,8 +44,7 @@ public class Server implements Protocol {
 
     private InData read() throws IOException {
           try {
-              InData d = (InData)(new ObjectInputStream(connection.getInputStream()).readObject());
-              return d;
+             return (InData)(new ObjectInputStream(connection.getInputStream()).readObject());
           }catch (ClassNotFoundException e) {
               e.getException().printStackTrace();
               System.exit(1);
@@ -49,24 +52,23 @@ public class Server implements Protocol {
           return null;
     }
 
-
     // main server loop
-    private void run(){
+    private void run() throws IOException {
+        int counter=1;
         while(!quit){
-            try {
                 InData in=read();
+                if(in.code==0)
+                    break;
+                System.out.println("["+(counter++)+"] User has requested execution of "+in.code);
                 OutData out=build(in);
                 out.send(connection);
-
-            } catch (IOException e) {
-                quit = true;
-            }
         }
     }
 
     private  void closeConnection() throws IOException {
         connection.close();
         serverSocket.close();
+        System.out.println("[*] Connection closed!");
     }
 
 }
