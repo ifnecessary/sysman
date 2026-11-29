@@ -1,17 +1,15 @@
 package sysman.classes;
 
 
-import sysman.interfaces.ProtocolProcedure;
+import sysman.interfaces.Protocol;
 
+import java.io.ObjectInputStream;
 import java.net.*;
-import java.io.InputStreamReader;
-import java.io.BufferedReader;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 
 
-public class Server extends Protocol implements ProtocolProcedure {
+public class Server implements Protocol {
     private boolean quit = false;
     private ServerSocket serverSocket;
     private Socket connection;
@@ -34,28 +32,32 @@ public class Server extends Protocol implements ProtocolProcedure {
     }
 
     private void connEstab() throws IOException {
+        // deliberately accepts only one connection
         connection=serverSocket.accept();
         connection.setTcpNoDelay(true);
         connection.setKeepAlive(true);
     }
 
-    private String read() throws IOException {
-          return  new BufferedReader(
-                    new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8)).readLine();
-
+    private InData read() throws IOException {
+          try {
+              InData d = (InData)(new ObjectInputStream(connection.getInputStream()).readObject());
+              return d;
+          }catch (ClassNotFoundException e) {
+              e.getException().printStackTrace();
+              System.exit(1);
+          }
+          return null;
     }
 
 
-    private void write(){
-
-    }
-
+    // main server loop
     private void run(){
         while(!quit){
             try {
-                String request=read();
-                decaps();
-                write();
+                InData in=read();
+                OutData out=build(in);
+                out.send(connection);
+
             } catch (IOException e) {
                 quit = true;
             }
