@@ -1,4 +1,6 @@
 package sysman.classes;
+import sysman.Relevant.InData;
+import sysman.Relevant.OutData;
 import sysman.abstracts.DisplayFn;
 
 import java.util.*;

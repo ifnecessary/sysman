@@ -1,6 +1,9 @@
 package sysman.classes;
 
 
+import sysman.Relevant.InData;
+import sysman.Relevant.OutData;
+
 import java.io.ObjectInputStream;
 import java.net.*;
 
@@ -8,6 +11,7 @@ import java.io.IOException;
 
 
 public class Server extends Protocol {
+   private boolean debug=true;
     private boolean quit = false;
     private ServerSocket serverSocket;
     private Socket connection;
@@ -16,11 +20,15 @@ public class Server extends Protocol {
         try {
             serverSocket = new ServerSocket();
             configure(ip,port);
-            System.out.println("[*] Service has been started!");
-            System.out.println("[*] Waiting for connection...");
+            if(debug) {
+                System.out.println("[*] Service has been started!");
+                System.out.println("[*] Waiting for connection...");
+            }
             connEstab();
-            System.out.println("[*] Connection has been established!");
-            System.out.println("[*] Waiting for request code...");
+            if(debug) {
+                System.out.println("[*] Connection has been established!");
+                System.out.println("[*] Waiting for request code...");
+            }
             run();
             closeConnection();
         } catch (IOException e) {
@@ -59,7 +67,8 @@ public class Server extends Protocol {
                 InData in=read();
                 if(in.code==0)
                     break;
-                System.out.println("["+(counter++)+"] User has requested execution of "+in.code);
+                if(debug)
+                    System.out.println("["+(counter++)+"] User has requested execution of "+in.code);
                 OutData out=build(in);
                 out.send(connection);
         }
@@ -68,7 +77,8 @@ public class Server extends Protocol {
     private  void closeConnection() throws IOException {
         connection.close();
         serverSocket.close();
-        System.out.println("[*] Connection closed!");
+        if(debug)
+         System.out.println("[*] Connection closed!");
     }
 
 }

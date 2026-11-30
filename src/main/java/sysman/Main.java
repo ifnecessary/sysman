@@ -1,6 +1,5 @@
 package sysman;
 
-
 import sysman.classes.Server;
 
 public class Main {
@@ -9,6 +8,7 @@ public class Main {
         // jysec.dll is written in src/main/c/jysec.c as bridge of java --> native binary
 
         System.loadLibrary("jysec");
+
     }
     public static void main(String[] args) {
       // looking forward to explain every line of program if necessary :)

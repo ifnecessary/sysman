@@ -1,4 +1,4 @@
-package sysman.classes;
+package sysman.Relevant;
 
 import java.io.IOException;
 import java.io.ObjectOutputStream;
@@ -12,7 +12,7 @@ public class OutData implements Serializable {
     public int dataLength;
     private byte[] dataBytes;
 
-    public OutData( int dataLength, byte[] bytes) {
+    public void init( int dataLength, byte[] bytes) {
         this.dataLength = dataLength;
         this.dataBytes = bytes;
     }

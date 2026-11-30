@@ -1,4 +1,4 @@
-package sysman.classes;
+package sysman.Relevant;
 
 import java.io.Serializable;
 
