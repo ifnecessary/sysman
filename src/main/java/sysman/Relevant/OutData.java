@@ -2,13 +2,17 @@ package sysman.Relevant;
 
 import java.io.IOException;
 import java.io.ObjectOutputStream;
+import java.io.Serial;
 import java.io.Serializable;
 import java.net.Socket;
 
 
 public class OutData implements Serializable {
+    @Serial
     private static final long serialVersionUID = 1L;
     // client will track previously requested proto so no need to resend
+
+    public boolean isNetwork;
     public int dataLength;
     private byte[] dataBytes;
 

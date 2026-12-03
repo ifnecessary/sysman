@@ -32,7 +32,12 @@ public class Server extends Protocol {
             run();
             closeConnection();
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            System.err.println("[*] IO Exception!");
+            try {
+                closeConnection();
+            }catch (IOException e1) {
+                System.exit(1);
+            }
         }
     }
 
@@ -52,12 +57,12 @@ public class Server extends Protocol {
 
     private InData read() throws IOException {
           try {
+              // only accepts object instance of InData class
              return (InData)(new ObjectInputStream(connection.getInputStream()).readObject());
-          }catch (ClassNotFoundException e) {
-              e.getException().printStackTrace();
-              System.exit(1);
+
+          }catch (Exception e) {
+            throw new IOException();
           }
-          return null;
     }
 
     // main server loop

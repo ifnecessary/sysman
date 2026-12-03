@@ -7,6 +7,7 @@ import java.io.*;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 
@@ -38,7 +39,7 @@ public abstract class ProcessFn {
             processes_ls.add(p);
         });
         // below ArrayList is serialized and then wrap by OutData class object
-        // streams...
+
        try(ByteArrayOutputStream out=new ByteArrayOutputStream()) {
            ObjectOutputStream serialization= new ObjectOutputStream(out);
            serialization.writeObject(processes_ls);
@@ -67,18 +68,21 @@ public abstract class ProcessFn {
         OutData data= new  OutData();
         data.init(arr.length,arr);
         return data;
+
     }
 
     public static OutData TerminateProcess(long pid){
        OutData data= new OutData();
-       int status=0;
+       // Atomic concept in java implements "if condition then update" approach
+        // in multi threaded program it prevents race conditions
+       AtomicInteger status= new AtomicInteger();
        Optional<ProcessHandle> p= ProcessHandle.of(pid);
        p.ifPresent(handle->{
            if(handle.destroy())
-               status=1;
+               status.set(1); // 1 = true
        });
        ByteBuffer buff=ByteBuffer.allocate(Integer.BYTES);
-       buff.putInt(status);
+       buff.putInt(status.get());
        byte[] x= buff.array();
       data.init(x.length,x);
       return data;
