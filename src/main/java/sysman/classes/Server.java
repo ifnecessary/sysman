@@ -70,11 +70,11 @@ public class Server extends Protocol {
         int counter=1;
         while(!quit){
                 InData in=read();
-                if(in.code==0)
+                if(in.getCode()==0)
                     break;
                 if(debug)
                     System.out.println("["+(counter++)+"] User has requested execution of "+in.code);
-                OutData out=build(in);
+                OutData out=netBuild(in);
                 out.send(connection);
         }
     }

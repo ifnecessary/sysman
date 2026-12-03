@@ -11,10 +11,8 @@ public class OutData implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
     // client will track previously requested proto so no need to resend
-
-    public boolean isNetwork;
-    public int dataLength;
-    private byte[] dataBytes;
+    public int dataLength=0;
+    private byte[] dataBytes=null;
 
     public void init( int dataLength, byte[] bytes) {
         this.dataLength = dataLength;

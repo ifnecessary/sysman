@@ -14,12 +14,16 @@ public class Main {
 //        System.loadLibrary("jysec");
 //
 //    }
+    private static void info(){
+
+    }
     public static void main(String[] args) {
         // program supports both networking and
         // local mode
+        info();
         if(args.length!=1){
             String mode=args[0];
-            if(mode.equals("server")) {
+            if(mode.equals("net")) {
                 new Server("0.0.0.0", 4444);
             }else{
                 new Local();
@@ -27,10 +31,6 @@ public class Main {
         }else {
             new Local();
         }
-      // looking forward to explain every line of program if necessary :)
-      // if networking service
-        // if not networking service then just local terminal process
-
 
     }
 }

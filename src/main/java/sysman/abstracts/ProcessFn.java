@@ -17,9 +17,11 @@ import java.util.stream.Stream;
 
 
 public abstract class ProcessFn {
-    public static OutData dumpProcesses(){
+    private static void dump(){
+
+    }
+    public static OutData dumpProcesses(Boolean isNet){
         // Stream is reference to data with useful methods
-        OutData data=new OutData();
         ArrayList<Processc> processes_ls=new ArrayList<>();
         Stream<ProcessHandle> processes=ProcessHandle.allProcesses();
         processes.forEach(process->{
@@ -39,36 +41,46 @@ public abstract class ProcessFn {
             processes_ls.add(p);
         });
         // below ArrayList is serialized and then wrap by OutData class object
-
-       try(ByteArrayOutputStream out=new ByteArrayOutputStream()) {
-           ObjectOutputStream serialization= new ObjectOutputStream(out);
-           serialization.writeObject(processes_ls);
-           serialization.flush();
-           byte[] barray=out.toByteArray();
-           data.init(barray.length,barray);
-           return data;
-       }
-       catch (IOException e) {
-            e.printStackTrace();
-            // crash process deliberately
-            System.exit(1);
-       }
+        if(isNet) {
+            OutData data=new OutData();
+            try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                ObjectOutputStream serialization = new ObjectOutputStream(out);
+                serialization.writeObject(processes_ls);
+                serialization.flush();
+                byte[] barray = out.toByteArray();
+                data.init(barray.length, barray);
+                return data;
+            } catch (IOException e) {
+                e.printStackTrace();
+                // crash process deliberately
+                System.exit(1);
+            }
+        }
+        else {
+            processes_ls.forEach(process->{
+                process.dump(true);
+            });
+        }
        return null;
     }
 
-    public static OutData createProcess(String executable){
-        ByteBuffer buff=ByteBuffer.allocate(Long.BYTES);
-        try {
-            Process process = new ProcessBuilder(executable).start();
-            buff.putLong(process.pid());
-        }catch (IOException e){
-            buff.putLong(-1);
+    public static OutData createProcess(String executable,boolean isNet){
+        Process process = new ProcessBuilder(executable).start();
+        long pid=process.pid();
+        if(isNet) {
+            ByteBuffer buff = ByteBuffer.allocate(Long.BYTES);
+            try {
+                buff.putLong(pid);
+            } catch (IOException e) {
+                buff.putLong(-1);
+            }
+            byte[] arr = buff.array();
+            OutData data = new OutData();
+            data.init(arr.length, arr);
+            return data;
         }
-        byte[]  arr= buff.array();
-        OutData data= new  OutData();
-        data.init(arr.length,arr);
-        return data;
-
+        System.out.println("[*] Process has been created with PID: "+pid);
+        return null;
     }
 
     public static OutData TerminateProcess(long pid){
