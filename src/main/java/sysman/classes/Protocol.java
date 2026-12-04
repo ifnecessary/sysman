@@ -3,6 +3,8 @@ import sysman.Relevant.InData;
 import sysman.Relevant.OutData;
 import sysman.abstracts.DisplayFn;
 import sysman.abstracts.ProcessFn;
+import sysman.abstracts.RegistryFn;
+import sysman.abstracts.SystemFn;
 import sysman.interfaces.Proto;
 
 import java.util.*;
@@ -24,12 +26,13 @@ public abstract class Protocol implements Proto {
     public void registerApis(){
         info_apis.put(111,DisplayFn::screenshot);
         info_apis.put(117, ProcessFn::dumpProcesses);
+        info_apis.put(119,SystemFn::SysInfo);
 
 
     }
 
     public OutData build(InData in,boolean net){
-        Integer code= in.code;
+        Integer code= in.getCode();
         if(code>=100 && code<=200) {
             Function<Boolean,OutData> api=info_apis.get(code);
             return api.apply(net);

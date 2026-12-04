@@ -1,6 +1,7 @@
 package sysman.classes;
 
 import sysman.Relevant.InData;
+import sysman.abstracts.SystemFn;
 
 import java.io.IOException;
 
@@ -21,7 +22,6 @@ public class Local extends Protocol {
    private void error(){
    }
 
-   private void closeConnection(){}
    public Local() {
        registerApis();
        hello();
@@ -38,7 +38,8 @@ public class Local extends Protocol {
                if(n<100){
                    warning();
                    if(warningCount==3){
-                       System.err.println("[*] too many warnings!");
+                       System.err.println("[!] too many warnings!");
+                       System.err.println("[!] read the program instruction!");
                        break;
                    }
                }
@@ -46,10 +47,7 @@ public class Local extends Protocol {
                    data.setCode(n);
                    build(data,false); // ignoring returned object
                }
-               // I have to:
-               // decaps OutData locally.
-               // OR write 2 versions of all functions
-               // for local and for network
+
 
 
 

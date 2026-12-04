@@ -83,8 +83,8 @@ public abstract class ProcessFn {
         return null;
     }
 
-    public static OutData TerminateProcess(long pid){
-       OutData data= new OutData();
+    public static OutData TerminateProcess(long pid,boolean  isNet){
+
        // Atomic concept in java implements "if condition then update" approach
         // in multi threaded program it prevents race conditions
        AtomicInteger status= new AtomicInteger();
@@ -93,10 +93,18 @@ public abstract class ProcessFn {
            if(handle.destroy())
                status.set(1); // 1 = true
        });
-       ByteBuffer buff=ByteBuffer.allocate(Integer.BYTES);
-       buff.putInt(status.get());
-       byte[] x= buff.array();
-      data.init(x.length,x);
-      return data;
+       if(isNet) {
+           OutData data = new OutData();
+           ByteBuffer buff = ByteBuffer.allocate(Integer.BYTES);
+           buff.putInt(status.get());
+           byte[] x = buff.array();
+           data.init(x.length, x);
+           return data;
+       }
+       if(status.get()!=0)
+           System.out.println("[*] Process has been terminated with PID: "+pid);
+        else
+            System.err.println("[*] Process could not be terminated with PID: "+pid);
+       return null;
     }
 }

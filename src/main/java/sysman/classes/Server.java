@@ -73,8 +73,8 @@ public class Server extends Protocol {
                 if(in.getCode()==0)
                     break;
                 if(debug)
-                    System.out.println("["+(counter++)+"] User has requested execution of "+in.code);
-                OutData out=netBuild(in);
+                    System.out.println("["+(counter++)+"] User has requested execution of "+in.getCode());
+                OutData out=build(in,true);
                 out.send(connection);
         }
     }
