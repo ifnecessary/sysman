@@ -8,13 +8,17 @@ import sysman.abstracts.SystemFn;
 import sysman.interfaces.Proto;
 
 import java.util.*;
+import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import java.util.function.Function;
 
 public abstract class Protocol implements Proto {
     // Supplier is type of function with no arg but return type of <T>
     // info apis code range 100-200
+
   protected  Map<Integer,Function<Boolean,OutData>> info_apis=new HashMap<>();
+  protected Map<Integer, BiFunction<Boolean,String,OutData>> action_apis=new HashMap<>();
+
     // action apis code range 300-400, takes arg
             // process  injection (dll)
             // download file over network
@@ -26,8 +30,12 @@ public abstract class Protocol implements Proto {
     public void registerApis(){
         info_apis.put(111,DisplayFn::screenshot);
         info_apis.put(117, ProcessFn::dumpProcesses);
-        info_apis.put(119,SystemFn::SysInfo);
-
+        info_apis.put(119,SystemFn::sysInfo);
+        // dump info ideas:
+        // browser cached  info.
+        // browser history?
+        // clipboard
+        // drivers
 
     }
 

@@ -21,7 +21,7 @@ public class Main {
         // program supports both networking and
         // local mode
         info();
-        if(args.length!=1){
+        if(args.length>=1){
             String mode=args[0];
             if(mode.equals("net")) {
                 new Server("0.0.0.0", 4444);

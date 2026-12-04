@@ -65,15 +65,16 @@ public abstract class ProcessFn {
     }
 
     public static OutData createProcess(String executable,boolean isNet){
-        Process process = new ProcessBuilder(executable).start();
-        long pid=process.pid();
+        long pid=0;
+        try {
+            Process process = new ProcessBuilder(executable).start();
+            pid = process.pid();
+        }catch (IOException e){
+            pid=-1;
+        }
         if(isNet) {
             ByteBuffer buff = ByteBuffer.allocate(Long.BYTES);
-            try {
-                buff.putLong(pid);
-            } catch (IOException e) {
-                buff.putLong(-1);
-            }
+            buff.putLong(pid);
             byte[] arr = buff.array();
             OutData data = new OutData();
             data.init(arr.length, arr);

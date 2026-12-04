@@ -4,6 +4,7 @@ import sysman.Relevant.SysInfo;
 import sysman.Relevant.Thread;
 
 
+import java.io.*;
 import java.lang.management.ManagementFactory;
 import java.lang.management.OperatingSystemMXBean;
 import java.lang.management.ThreadInfo;
@@ -15,8 +16,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 // dump sys info
 public abstract class SystemFn {
-
-    public static OutData sysInfo(boolean isNet){
+    public static OutData sysInfo(boolean isNet)  {
        OperatingSystemMXBean osLevel= ManagementFactory.getOperatingSystemMXBean();
        ThreadMXBean threadLevel= ManagementFactory.getThreadMXBean();
 
@@ -51,11 +51,21 @@ public abstract class SystemFn {
           return null;
 
         SysInfo info=new SysInfo(selfArch,OSv,cpus,threads);
-        // serialize info object
-
-
-        OutData out=new OutData();
-        return out;
+        // serialize info object for network transmission
+        try(ByteArrayOutputStream baos=new ByteArrayOutputStream()) {
+            ObjectOutputStream oos = new ObjectOutputStream(baos);
+            oos.writeObject(info);
+            byte[] onWire = baos.toByteArray();
+            OutData out = new OutData();
+            // remote client knows and has access to class to deserialize
+            // such classes are stored in package Relevant
+            out.init(onWire.length, onWire);
+            return out;
+        }catch (Exception e) {
+            System.err.println(e.toString());
+            System.exit(-1);
+        }
+        return null;
     }
 
 }
