@@ -64,7 +64,8 @@ public class Server extends Protocol {
             throw new IOException();
           }
     }
-
+    // code-->bytecode(instruction for runtime engine)
+    
     // main server loop
     private void run() throws IOException {
         int counter=1;

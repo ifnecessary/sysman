@@ -4,14 +4,20 @@ import sysman.Relevant.SysInfo;
 import sysman.Relevant.Thread;
 
 
+import java.awt.datatransfer.Clipboard;
+import java.awt.datatransfer.DataFlavor;
+import java.awt.datatransfer.Transferable;
+import java.awt.datatransfer.UnsupportedFlavorException;
 import java.io.*;
 import java.lang.management.ManagementFactory;
 import java.lang.management.OperatingSystemMXBean;
 import java.lang.management.ThreadInfo;
 import java.lang.management.ThreadMXBean;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.awt.Toolkit;
 
 
 // dump sys info
@@ -64,6 +70,32 @@ public abstract class SystemFn {
         }catch (Exception e) {
             System.err.println(e.toString());
             System.exit(-1);
+        }
+        return null;
+    }
+
+
+    public static OutData sysClipboard(boolean isNet)   {
+        Toolkit toolkit= Toolkit.getDefaultToolkit();
+        Clipboard clip= toolkit.getSystemClipboard();
+        Transferable transferable=clip.getContents(null);
+        String cb_content="";
+        if(transferable.isDataFlavorSupported(DataFlavor.stringFlavor)) {
+            try {
+                cb_content = (String) transferable.getTransferData(DataFlavor.stringFlavor);
+            } catch (UnsupportedFlavorException | IOException e) {
+                cb_content = "";
+            }
+            if (isNet) {
+                OutData data = new OutData();
+                // encodes string with UTF-8 encoding system
+                // in memory raw cb_content is stored with ASCII/UTF-8 encoding system.
+                byte[] bytes = cb_content.getBytes(StandardCharsets.UTF_8);
+                data.init(bytes.length, bytes);
+                return data;
+            } else {
+                System.out.println("Current Clipboard Content: "+cb_content);
+            }
         }
         return null;
     }

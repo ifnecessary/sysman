@@ -20,22 +20,30 @@ public abstract class Protocol implements Proto {
   protected Map<Integer, BiFunction<Boolean,String,OutData>> action_apis=new HashMap<>();
 
     // action apis code range 300-400, takes arg
-            // process  injection (dll)
+    // for each JNI needed implementation implement reusable component as library
+
+            // process  injection (dll) (jni)
             // download file over network
-            // heap dump
-            // registry dump
-            //  registery update
-            // installing keylogger
+            // heap dump (jni)
+            // registry dump (jni)
+            //  registery update (jni)
+            // installing keylogger ...
+            // create file
+            // encrypt / decrypt file or directory content
+            // somethinig relate to lsass process (jni)
+
 
     public void registerApis(){
         info_apis.put(111,DisplayFn::screenshot);
         info_apis.put(117, ProcessFn::dumpProcesses);
         info_apis.put(119,SystemFn::sysInfo);
-        // dump info ideas:
+        info_apis.put(125,SystemFn::sysClipboard);
+
+        // infos:
         // browser cached  info.
         // browser history?
-        // clipboard
-        // drivers
+        // drivers  (jni)s
+        //
 
     }
 
