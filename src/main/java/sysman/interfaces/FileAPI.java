@@ -13,9 +13,7 @@ import java.util.List;
 
 // creting readaing encrypting decrypting
 public interface FileAPI {
-
-    default OutboundData createFile(boolean isNet,String fileName,String path){
-        String fname= path.isEmpty() ? fileName:path+"/"+fileName;
+    default OutboundData createFile(boolean isNet,String fname){
         File file = new File(fname);
         int status=file.exists()?1:0;
         if(isNet){
@@ -23,7 +21,7 @@ public interface FileAPI {
             OutboundData data=new OutboundData();
             if(status==0)
                 return data;
-
+            data.init(); // type specific init
             return data;
         }
         String msg=status==1?"File "+fname+" has been created!":"Failed to create file "+fname;
@@ -52,9 +50,8 @@ public interface FileAPI {
                 System.out.println("Failed to read file "+path);
                 return null;
             }
-            OutboundData data= new OutboundData();
-            data.negative();
-            return data;
+            // by default negative
+            return new OutboundData();
         }
 
     }

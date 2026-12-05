@@ -14,12 +14,14 @@ public abstract class Protocol extends API {
         info_apis.put(125,this::sysClipboard); // ?
 
         // infos:
-        // browser cached  info.
-        // browser history?
+        // browser cached  info. (jni)
+        // browser history? (jni)
         // drivers  (jni)s
-        // ....
+        // logs (jni)
+        // more without jni
+        //
 
-
+    
     }
 
     @Override
