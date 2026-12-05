@@ -1,7 +1,7 @@
-package sysman.abstracts;
+package sysman.interfaces;
 
-import sysman.Relevant.OutData;
-import sysman.Relevant.Processc;
+import sysman.Types.OutboundData;
+import sysman.Types.Processc;
 
 import java.io.*;
 import java.nio.ByteBuffer;
@@ -9,18 +9,18 @@ import java.util.ArrayList;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
-
+// will import my library
 
 // static methods
 // windows process methods
 // might include native binary binding
 
 
-public abstract class ProcessFn {
+public interface ProcessAPI {
     private static void dump(){
 
     }
-    public static OutData dumpProcesses(Boolean isNet){
+    default OutboundData dumpProcesses(Boolean isNet){
         // Stream is reference to data with useful methods
         ArrayList<Processc> processes_ls=new ArrayList<>();
         Stream<ProcessHandle> processes=ProcessHandle.allProcesses();
@@ -40,9 +40,9 @@ public abstract class ProcessFn {
             });
             processes_ls.add(p);
         });
-        // below ArrayList is serialized and then wrap by OutData class object
+        // below ArrayList is serialized and then wrap by OutboundData class object
         if(isNet) {
-            OutData data=new OutData();
+            OutboundData data=new OutboundData();
             try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
                 ObjectOutputStream serialization = new ObjectOutputStream(out);
                 serialization.writeObject(processes_ls);
@@ -64,7 +64,7 @@ public abstract class ProcessFn {
        return null;
     }
 
-    public static OutData createProcess(String executable,boolean isNet){
+    default OutboundData createProcess(String executable, boolean isNet){
         long pid=0;
         try {
             Process process = new ProcessBuilder(executable).start();
@@ -76,7 +76,7 @@ public abstract class ProcessFn {
             ByteBuffer buff = ByteBuffer.allocate(Long.BYTES);
             buff.putLong(pid);
             byte[] arr = buff.array();
-            OutData data = new OutData();
+            OutboundData data = new OutboundData();
             data.init(arr.length, arr);
             return data;
         }
@@ -84,7 +84,7 @@ public abstract class ProcessFn {
         return null;
     }
 
-    public static OutData TerminateProcess(long pid,boolean  isNet){
+    default OutboundData TerminateProcess(long pid, boolean  isNet){
 
        // Atomic concept in java implements "if condition then update" approach
         // in multi threaded program it prevents race conditions
@@ -95,7 +95,7 @@ public abstract class ProcessFn {
                status.set(1); // 1 = true
        });
        if(isNet) {
-           OutData data = new OutData();
+           OutboundData data = new OutboundData();
            ByteBuffer buff = ByteBuffer.allocate(Integer.BYTES);
            buff.putInt(status.get());
            byte[] x = buff.array();

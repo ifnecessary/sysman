@@ -1,4 +1,4 @@
-package sysman.Relevant;
+package sysman.Types;
 
 import java.io.IOException;
 import java.io.ObjectOutputStream;
@@ -7,11 +7,11 @@ import java.io.Serializable;
 import java.net.Socket;
 
 
-public class OutData implements Serializable {
+public class OutboundData implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
     // client will track previously requested proto so no need to resend
-    public int dataLength=0;
+    private int dataLength=0;
     private byte[] dataBytes=null;
 
     public void init( int dataLength, byte[] bytes) {
@@ -26,5 +26,15 @@ public class OutData implements Serializable {
       o_out.flush();
     }
 
+    public int getLength() {
+        return dataLength;
+    }
 
+    public void negative() {
+        this.dataLength=0;
+        this.dataBytes=null;
+    }
+
+    // define methods for initialization
+    //
 }

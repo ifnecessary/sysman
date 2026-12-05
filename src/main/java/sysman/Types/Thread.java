@@ -1,4 +1,4 @@
-package sysman.Relevant;
+package sysman.Types;
 
 public class Thread {
     private String name;

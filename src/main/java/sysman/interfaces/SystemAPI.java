@@ -1,9 +1,7 @@
-package sysman.abstracts;
-import sysman.Relevant.OutData;
-import sysman.Relevant.SysInfo;
-import sysman.Relevant.Thread;
-
-
+package sysman.interfaces;
+import sysman.Types.OutboundData;
+import sysman.Types.SysInfo;
+import sysman.Types.Thread;
 import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
@@ -21,8 +19,8 @@ import java.awt.Toolkit;
 
 
 // dump sys info
-public abstract class SystemFn {
-    public static OutData sysInfo(boolean isNet)  {
+public interface SystemAPI {
+     default OutboundData sysInfo(boolean isNet)  {
        OperatingSystemMXBean osLevel= ManagementFactory.getOperatingSystemMXBean();
        ThreadMXBean threadLevel= ManagementFactory.getThreadMXBean();
 
@@ -62,9 +60,9 @@ public abstract class SystemFn {
             ObjectOutputStream oos = new ObjectOutputStream(baos);
             oos.writeObject(info);
             byte[] onWire = baos.toByteArray();
-            OutData out = new OutData();
+            OutboundData out = new OutboundData();
             // remote client knows and has access to class to deserialize
-            // such classes are stored in package Relevant
+            // such classes are stored in package "Types"
             out.init(onWire.length, onWire);
             return out;
         }catch (Exception e) {
@@ -75,7 +73,7 @@ public abstract class SystemFn {
     }
 
 
-    public static OutData sysClipboard(boolean isNet)   {
+      default OutboundData sysClipboard(boolean isNet)   {
         Toolkit toolkit= Toolkit.getDefaultToolkit();
         Clipboard clip= toolkit.getSystemClipboard();
         Transferable transferable=clip.getContents(null);
@@ -87,7 +85,7 @@ public abstract class SystemFn {
                 cb_content = "";
             }
             if (isNet) {
-                OutData data = new OutData();
+                OutboundData data = new OutboundData();
                 // encodes string with UTF-8 encoding system
                 // in memory raw cb_content is stored with ASCII/UTF-8 encoding system.
                 byte[] bytes = cb_content.getBytes(StandardCharsets.UTF_8);
@@ -99,5 +97,12 @@ public abstract class SystemFn {
         }
         return null;
     }
+
+    default OutboundData sysNetIfaces(){
+
+         // classes in lib should be abstract exporting static api methods
+         return null;
+    }
+
 
 }

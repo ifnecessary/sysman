@@ -1,4 +1,4 @@
-package sysman.Relevant;
+package sysman.Types;
 
 import java.io.Serial;
 import java.io.Serializable;

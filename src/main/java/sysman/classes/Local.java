@@ -1,13 +1,14 @@
 package sysman.classes;
 
-import sysman.Relevant.InData;
-import sysman.abstracts.SystemFn;
+import sysman.Types.InboundData;
+import sysman.abstracts.Protocol;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
 
 public class Local extends Protocol {
     private int warningCount=0;
-   private void hello(){
+   private void instruction(){
 
    }
 
@@ -24,33 +25,36 @@ public class Local extends Protocol {
 
    public Local() {
        registerApis();
-       hello();
+       instruction();
        while(true) {
            banner();
-          InData data= new InData();
-           byte[] input=new byte[128];
+           ByteBuffer buff=ByteBuffer.allocate(64);
+           buff.putLong(0);
            try {
-               int n = System.in.read(input);
-               if(n<=0){
+               if(System.in.read(buff.array())==0){
                    error();
                    break;
                }
-               if(n<100){
-                   warning();
-                   if(warningCount==3){
-                       System.err.println("[!] too many warnings!");
-                       System.err.println("[!] read the program instruction!");
-                       break;
+               else{
+
+                   int code=buff.getInt();
+                   if(code!=0 && (code<100 || code>400)){
+                       warning();
+                       if(warningCount==3){
+                           System.err.println("[!] too many warnings!");
+                           System.err.println("[!] read the program instruction!");
+                           break;
+                       }
+                   }
+                   else if(code==0) {
+                       throw new IOException("quit");
+                   }
+                   else {
+                       InboundData data = new InboundData();
+                       data.setCode(code);
+                       build(data, false); // ignoring returned object which is null for net false
                    }
                }
-               else{
-                   data.setCode(n);
-                   build(data,false); // ignoring returned object
-               }
-
-
-
-
            }catch (IOException e) {
                bye();
                break;

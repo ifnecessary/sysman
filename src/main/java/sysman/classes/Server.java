@@ -1,8 +1,9 @@
 package sysman.classes;
 
 
-import sysman.Relevant.InData;
-import sysman.Relevant.OutData;
+import sysman.Types.InboundData;
+import sysman.Types.OutboundData;
+import sysman.abstracts.Protocol;
 
 import java.io.ObjectInputStream;
 import java.net.*;
@@ -55,10 +56,10 @@ public class Server extends Protocol {
         connection.setKeepAlive(true);
     }
 
-    private InData read() throws IOException {
+    private InboundData read() throws IOException {
           try {
-              // only accepts object instance of InData class
-             return (InData)(new ObjectInputStream(connection.getInputStream()).readObject());
+              // only accepts object instance of InboundData class
+             return (InboundData)(new ObjectInputStream(connection.getInputStream()).readObject());
 
           }catch (Exception e) {
             throw new IOException();
@@ -70,12 +71,12 @@ public class Server extends Protocol {
     private void run() throws IOException {
         int counter=1;
         while(!quit){
-                InData in=read();
+                InboundData in=read();
                 if(in.getCode()==0)
                     break;
                 if(debug)
                     System.out.println("["+(counter++)+"] User has requested execution of "+in.getCode());
-                OutData out=build(in,true);
+                OutboundData out=build(in,true);
                 out.send(connection);
         }
     }
