@@ -11,7 +11,6 @@ import java.lang.management.ManagementFactory;
 import java.lang.management.OperatingSystemMXBean;
 import java.lang.management.ThreadInfo;
 import java.lang.management.ThreadMXBean;
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -55,21 +54,12 @@ public interface SystemAPI {
           return null;
 
         SysInfo info=new SysInfo(selfArch,OSv,cpus,threads);
+        OutboundData data=new OutboundData();
         // serialize info object for network transmission
-        try(ByteArrayOutputStream baos=new ByteArrayOutputStream()) {
-            ObjectOutputStream oos = new ObjectOutputStream(baos);
-            oos.writeObject(info);
-            byte[] onWire = baos.toByteArray();
-            OutboundData out = new OutboundData();
-            // remote client knows and has access to class to deserialize
-            // such classes are stored in package "Types"
-            out.init(onWire.length, onWire);
-            return out;
-        }catch (Exception e) {
-            System.err.println(e.toString());
-            System.exit(-1);
-        }
-        return null;
+        try {
+            data.init(info);
+        }catch (IOException ignored) {}
+        return data;
     }
 
 
@@ -86,10 +76,9 @@ public interface SystemAPI {
             }
             if (isNet) {
                 OutboundData data = new OutboundData();
-                // encodes string with UTF-8 encoding system
-                // in memory raw cb_content is stored with ASCII/UTF-8 encoding system.
-                byte[] bytes = cb_content.getBytes(StandardCharsets.UTF_8);
-                data.init(bytes.length, bytes);
+                try {
+                    data.init(cb_content);
+                }catch (IOException ignored) {}
                 return data;
             } else {
                 System.out.println("Current Clipboard Content: "+cb_content);
@@ -98,11 +87,7 @@ public interface SystemAPI {
         return null;
     }
 
-    default OutboundData sysNetIfaces(){
-
-         // classes in lib should be abstract exporting static api methods
-         return null;
-    }
+    // other functions
 
 
 }

@@ -15,13 +15,12 @@ import java.util.List;
 public interface FileAPI {
     default OutboundData createFile(boolean isNet,String fname){
         File file = new File(fname);
-        int status=file.exists()?1:0;
+        Integer status=file.exists()?1:0;
         if(isNet){
-
             OutboundData data=new OutboundData();
-            if(status==0)
-                return data;
-            data.init(); // type specific init
+            try {
+                data.init(status);
+            }catch (IOException ignored){}
             return data;
         }
         String msg=status==1?"File "+fname+" has been created!":"Failed to create file "+fname;
@@ -35,7 +34,7 @@ public interface FileAPI {
            if(isNet){
               byte[] content=  Files.readAllBytes(p);
              OutboundData data= new OutboundData();
-             data.init(content.length, content);
+             data.init(content);
              return data;
            }else{
                List<String>contentLines= Files.readAllLines(p);

@@ -9,6 +9,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 
+
+
 public interface DisplayAPI {
      default OutboundData screenshot(Boolean isNet){
          Rectangle rect = new Rectangle();
@@ -24,16 +26,13 @@ public interface DisplayAPI {
                 System.out.println("Screenshot has been saved to " + imageName);
                 return null;
             }else{
+                OutboundData data= new OutboundData();
+                try{
+                    data.init(scrshot);
+                }catch(IOException ignored){}
+                return data;
+            }
 
-            try(ByteArrayOutputStream outStream = new ByteArrayOutputStream()) {
-                ImageIO.write(scrshot, "png", outStream);
-                outStream.flush();
-                byte[] imgBytes=outStream.toByteArray();
-               OutboundData data= new OutboundData();
-               data.init(imgBytes.length,imgBytes);
-               return data;
-            }
-            }
          } catch (AWTException | IOException e) {
              if(!isNet) {
                  System.out.println("Unable to save screenshot");

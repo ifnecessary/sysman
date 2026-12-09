@@ -19,7 +19,15 @@ public abstract class Protocol extends API {
         // drivers  (jni)s
         // logs (jni)
         // more without jni
-        //
+
+
+        
+	// resume: add more aps not involving JNI
+	//
+	// Java library is abstract class
+	// centrilzed java lib Jysec
+	// including all used functions
+	// Jysec must be generally useful
 
     
     }

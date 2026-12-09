@@ -1,8 +1,12 @@
 package sysman.abstracts;
 
+
 import sysman.Types.InboundData;
 import sysman.Types.OutboundData;
 import sysman.interfaces.*;
+
+import sysman.Types.InboundData;
+import sysman.Types.OutboundData;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -15,9 +19,10 @@ public abstract class API implements
         DisplayAPI,
         RegistryAPI,
         ProcessAPI,
-        FileAPI
+        FileAPI,
+        NetAPI
 {
-  protected   Map<Integer, Function<Boolean, OutboundData>> info_apis=new HashMap<>();
+  protected Map<Integer, Function<Boolean, OutboundData>> info_apis=new HashMap<>();
   protected   Map<Integer, BiFunction<Boolean,String, OutboundData>> action_apis=new HashMap<>();
   public abstract OutboundData build(InboundData in, boolean isNet);
   protected abstract   void registerInfoApis();

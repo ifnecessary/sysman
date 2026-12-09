@@ -43,18 +43,10 @@ public interface ProcessAPI {
         // below ArrayList is serialized and then wrap by OutboundData class object
         if(isNet) {
             OutboundData data=new OutboundData();
-            try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-                ObjectOutputStream serialization = new ObjectOutputStream(out);
-                serialization.writeObject(processes_ls);
-                serialization.flush();
-                byte[] barray = out.toByteArray();
-                data.init(barray.length, barray);
-                return data;
-            } catch (IOException e) {
-                e.printStackTrace();
-                // crash process deliberately
-                System.exit(1);
-            }
+            try {
+                data.init(processes_ls);
+            } catch (IOException ignored) {}
+            return data;
         }
         else {
             processes_ls.forEach(process->{
@@ -77,7 +69,7 @@ public interface ProcessAPI {
             buff.putLong(pid);
             byte[] arr = buff.array();
             OutboundData data = new OutboundData();
-            data.init(arr.length, arr);
+            data.init(arr);
             return data;
         }
         System.out.println("[*] Process has been created with PID: "+pid);
@@ -86,7 +78,7 @@ public interface ProcessAPI {
 
     default OutboundData TerminateProcess(long pid, boolean  isNet){
 
-       // Atomic concept in java implements "if condition then update" approach
+       // Atomic concept implements "if (condition) then update" approach
         // in multi threaded program it prevents race conditions
        AtomicInteger status= new AtomicInteger();
        Optional<ProcessHandle> p= ProcessHandle.of(pid);
@@ -99,7 +91,7 @@ public interface ProcessAPI {
            ByteBuffer buff = ByteBuffer.allocate(Integer.BYTES);
            buff.putInt(status.get());
            byte[] x = buff.array();
-           data.init(x.length, x);
+           data.init(x);
            return data;
        }
        if(status.get()!=0)
