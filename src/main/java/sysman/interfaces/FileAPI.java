@@ -4,14 +4,19 @@ import sysman.Types.OutboundData;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.ByteBuffer;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.Key;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 
-// creting readaing encrypting decrypting
+
 public interface FileAPI {
     default OutboundData createFile(boolean isNet,String fname){
         File file = new File(fname);
@@ -53,6 +58,38 @@ public interface FileAPI {
             return new OutboundData();
         }
 
+    }
+
+    default OutboundData getFileHash(String path,String hashAlgo,boolean isNet){
+        if(hashAlgo.isEmpty())
+            hashAlgo="SHA-256";
+        try {
+            MessageDigest digest=MessageDigest.getInstance(hashAlgo);
+            Path p= Paths.get(path);
+            byte[] fileContent= Files.readAllBytes(p);
+            digest.update(fileContent);
+            byte[] hashed=digest.digest();
+            String hashedHex=HexFormat.of().formatHex(hashed);
+            OutboundData data=new OutboundData();
+            if(isNet){
+                data.init(hashedHex.getBytes(StandardCharsets.UTF_8));
+            return data;
+        }
+       else{
+            System.out.println(p+":"+hashedHex);
+        }
+        }catch(NoSuchAlgorithmException |  IOException exception){
+            if(!isNet){
+                if(NoSuchAlgorithmException.class.equals(exception.getClass())){
+                    System.out.println("Failed to hash file "+path);
+                    System.out.println("Hash algorithm "+hashAlgo+" does not exist");
+                }else{
+                    System.out.println("Failed to read file "+path);
+                }
+                return null;
+            }
+        }
+        return new  OutboundData();
     }
 
 }

@@ -1,5 +1,6 @@
 package sysman.Types;
 
+
 import java.io.*;
 import java.net.Socket;
 
@@ -39,9 +40,8 @@ public class OutboundData implements Serializable {
       ByteArrayOutputStream baos = new ByteArrayOutputStream();
       ObjectOutputStream o_out= new ObjectOutputStream(baos);
       o_out.writeObject(this);
-      // to write all internally possibly buffered bytes(by JVM) to destintion instantly i flush()
-      o_out.flush();
-     byte[]dataBytes= baos.toByteArray();
+      o_out.flush(); // to write all internally possibly buffered bytes(by JVM) to destintion instantly
+      byte[]dataBytes= baos.toByteArray();
      OutputStream out = socket.getOutputStream();
      out.write(dataBytes);
      out.flush();
@@ -50,5 +50,4 @@ public class OutboundData implements Serializable {
 
     public int getLength() {return dataLength;}
     public byte[] getData() {return dataBytes;}
-
 }

@@ -17,9 +17,7 @@ import java.util.stream.Stream;
 
 
 public interface ProcessAPI {
-    private static void dump(){
 
-    }
     default OutboundData dumpProcesses(Boolean isNet){
         // Stream is reference to data with useful methods
         ArrayList<Processc> processes_ls=new ArrayList<>();
@@ -56,7 +54,7 @@ public interface ProcessAPI {
        return null;
     }
 
-    default OutboundData createProcess(String executable, boolean isNet){
+    default  OutboundData createProcess(String executable, boolean isNet){
         long pid=0;
         try {
             Process process = new ProcessBuilder(executable).start();
@@ -76,12 +74,12 @@ public interface ProcessAPI {
         return null;
     }
 
-    default OutboundData TerminateProcess(long pid, boolean  isNet){
+    default OutboundData terminateProcess(String pid, boolean  isNet){
 
        // Atomic concept implements "if (condition) then update" approach
         // in multi threaded program it prevents race conditions
        AtomicInteger status= new AtomicInteger();
-       Optional<ProcessHandle> p= ProcessHandle.of(pid);
+       Optional<ProcessHandle> p= ProcessHandle.of(Integer.parseInt(pid));
        p.ifPresent(handle->{
            if(handle.destroy())
                status.set(1); // 1 = true
@@ -100,4 +98,7 @@ public interface ProcessAPI {
             System.err.println("[*] Process could not be terminated with PID: "+pid);
        return null;
     }
+
+
+    // jni involved process stuff
 }

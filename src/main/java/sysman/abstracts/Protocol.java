@@ -6,34 +6,26 @@ import sysman.Types.OutboundData;
 import java.util.function.Function;
 
 public abstract class Protocol extends API {
+    // no jni  involved functions:
+    //  encrypt/decrrypt file
+    //  script and task scheduler
+    //  network scanner + simple nic dump data
+    // done
+
     @Override
     public void registerInfoApis(){
         info_apis.put(111, this::screenshot);
         info_apis.put(117, this::dumpProcesses);
         info_apis.put(119, this::sysInfo);
         info_apis.put(125,this::sysClipboard); // ?
-
-        // infos:
-        // browser cached  info. (jni)
-        // browser history? (jni)
-        // drivers  (jni)s
-        // logs (jni)
-        // more without jni
-
-
-        
-	// resume: add more aps not involving JNI
-	//
-	// Java library is abstract class
-	// centrilzed java lib Jysec
-	// including all used functions
-	// Jysec must be generally useful
-
     
     }
 
     @Override
     public void registerActionApis() {
+        action_apis.put(202,this::terminateProcess);
+        action_apis.put(222,this::createProcess);
+
 
     }
 

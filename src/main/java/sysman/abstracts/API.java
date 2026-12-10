@@ -20,10 +20,11 @@ public abstract class API implements
         RegistryAPI,
         ProcessAPI,
         FileAPI,
-        NetAPI
+        NetAPI,
+        SchedulerAPI
 {
   protected Map<Integer, Function<Boolean, OutboundData>> info_apis=new HashMap<>();
-  protected   Map<Integer, BiFunction<Boolean,String, OutboundData>> action_apis=new HashMap<>();
+  protected   Map<Integer, BiFunction<String, Boolean, OutboundData>> action_apis=new HashMap<>();
   public abstract OutboundData build(InboundData in, boolean isNet);
   protected abstract   void registerInfoApis();
   protected abstract   void registerActionApis();

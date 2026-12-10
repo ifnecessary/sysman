@@ -2,15 +2,14 @@ package sysman.interfaces;
 import sysman.Types.OutboundData;
 import sysman.Types.SysInfo;
 import sysman.Types.Thread;
+
+import javax.management.RuntimeErrorException;
 import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.io.*;
-import java.lang.management.ManagementFactory;
-import java.lang.management.OperatingSystemMXBean;
-import java.lang.management.ThreadInfo;
-import java.lang.management.ThreadMXBean;
+import java.lang.management.*;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -86,8 +85,5 @@ public interface SystemAPI {
         }
         return null;
     }
-
-    // other functions
-
 
 }

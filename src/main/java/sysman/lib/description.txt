@@ -1,0 +1,26 @@
+Jysec is custom built front end interface of jysec.c backend implementation.
+
+It should be used as regular Java library like java.net, java.security and so on.
+
+Jysec package combines several abstract classes and interfaces which differ by implementations.
+
+Each class/interface is collection of mutual tasks.
+
+Names,arguments and return types are very self-descriptive
+
+therefore i assume no API documentation is needed + Jysec is not huge at all.
+
+It was built specifically for this project, however can be used in other java projecs as well.
+
+Jysec stands for "Java security" since it was built with mind of security operator's related tasks.
+
+No built in or external publicly available java library exists for windows security related tasks.
+
+mostly because c# domination over java within windows ecosystem and
+also because java is not really "cysec best-choice language".
+
+
+but who knows,
+maybe hacker surprisingly compromises  machine,
+where no runtime is accessible apart from JVM and
+code can be executed apart from Java?
