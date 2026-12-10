@@ -9,17 +9,14 @@ import javax.tools.*;
 
 // mplement ths. does not require JNI.
 
+
 public interface SchedulerAPI extends ProcessAPI {
     // getting program path aand schedule to execute
 
-    default OutboundData oneTimeTask(String programPath,Boolean isNet){
-        ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
+    default OutboundData oneTimeTask(String programPath,int runIn,TimeUnit unit, Boolean isNet){
+        ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(5);
         // execute  when
-        scheduler.schedule(()->{createProcess(programPath,false);},);
-        return null;
-    }
-    default  OutboundData intervalTask(String programPath){
-
+        scheduler.schedule(()->{createProcess(programPath,false);},runIn,unit);
         return null;
     }
 

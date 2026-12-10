@@ -35,6 +35,7 @@ public abstract class Protocol extends API {
         Integer code= in.getCode();
         if(code>=100 && code<=200) {
             Function<Boolean, OutboundData> api=info_apis.get(code);
+            // update on passing arguments
             return api.apply(net);
         }
         else if(code>=300 && code<=400) {
