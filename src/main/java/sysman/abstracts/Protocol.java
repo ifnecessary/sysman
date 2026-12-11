@@ -18,13 +18,16 @@ public abstract class Protocol extends API {
         info_apis.put(117, this::dumpProcesses);
         info_apis.put(119, this::sysInfo);
         info_apis.put(125,this::sysClipboard); // ?
-    
+        info_apis.put(159,this::scan);
     }
 
     @Override
     public void registerActionApis() {
-        action_apis.put(202,this::terminateProcess);
-        action_apis.put(222,this::createProcess);
+        action_apis.put(303,this::terminateProcess);
+        action_apis.put(308,this::createProcess);
+        action_apis.put(350,this::createFile);
+        action_apis.put(351,this::readFile);
+        action_apis.put(352,this::getFileHash);
 
 
     }

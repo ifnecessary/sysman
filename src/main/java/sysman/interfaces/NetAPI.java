@@ -83,7 +83,7 @@ public interface NetAPI {
     }
 
 
-    private ArrayList<PortPair<String,Integer>>  tcpScan(String target, String protocol,boolean isNet) throws IOException {
+    private ArrayList<PortPair<String,Integer>>  tcpScan(String target,boolean isNet) throws IOException {
         InetAddress host = InetAddress.getByName(target);
         if (!host.isReachable(3000)) {
             // sends ICMP packets which might get blocked by some kernel networking modules
@@ -111,7 +111,7 @@ public interface NetAPI {
     }
 
 
-    private HashMap<String,ArrayList<PortPair<String,Integer>>> scanSubnet(InterfaceAddress ia, String protocol,boolean isNet) {
+    private HashMap<String,ArrayList<PortPair<String,Integer>>> scanSubnet(InterfaceAddress ia,boolean isNet) {
         InetAddress addr = ia.getAddress();
         int prefix = ia.getNetworkPrefixLength();
         long ip = toLong(addr.getAddress());
@@ -124,7 +124,7 @@ public interface NetAPI {
             String target = toIp(candidate);
             new Thread(() -> {
                 try {
-                    ArrayList<PortPair<String,Integer>>  openedPorts = tcpScan(target, protocol,isNet);
+                    ArrayList<PortPair<String,Integer>>  openedPorts = tcpScan(target,isNet);
                     if (openedPorts != null) {
                         scannedOutput.put(target, openedPorts);
                         if(!isNet){
@@ -145,7 +145,6 @@ public interface NetAPI {
 
     private ArrayList<HashMap<String, ArrayList<PortPair<String,Integer>>>> scanInterface(
             NetworkInterface nic,
-            String protocol,
             boolean isNet
     ) throws IOException {
 
@@ -161,7 +160,7 @@ public interface NetAPI {
             }
             // separate threads scanning each subnet
             new Thread(() -> {
-                HashMap<String,ArrayList<PortPair<String,Integer>>> res = scanSubnet(ia, protocol,isNet);
+                HashMap<String,ArrayList<PortPair<String,Integer>>> res = scanSubnet(ia,isNet);
                 if (res != null)
                     listOfHostPorts.add(res);
             }).start();
@@ -170,28 +169,33 @@ public interface NetAPI {
     }
 
 
-    public default OutboundData scan(String protocol, boolean isNet) throws SocketException {
+     default OutboundData scan(boolean isNet)  {
         OutboundData data = new OutboundData();
-        if (!protocol.equalsIgnoreCase("tcp") && !protocol.equalsIgnoreCase("udp")) {
-            return data;
-        }
-
-        Enumeration<NetworkInterface> nics = NetworkInterface.getNetworkInterfaces();
+         Enumeration<NetworkInterface> nics = null;
+         try {
+             nics = NetworkInterface.getNetworkInterfaces();
+         } catch (SocketException e) {
+             throw new RuntimeException(e);
+         }
         ArrayList<HashMap<String, ArrayList<PortPair<String,Integer>>>> scanedRes = new ArrayList<>();
-
         while (nics.hasMoreElements()) {
             NetworkInterface nic = nics.nextElement();
-            if (!nic.isUp() || nic.isLoopback()) continue;
+            try {
+                if (!nic.isUp() || nic.isLoopback()) continue;
+            } catch (SocketException e) {
+                continue;
+            }
             // if iface is not down and is not loopback
             // on each iface separate thread is working
             new Thread(() -> {
                 try {
-                    ArrayList<HashMap<String, ArrayList<PortPair<String,Integer>>>> scannedIface = scanInterface(nic, protocol,isNet);
+                    ArrayList<HashMap<String, ArrayList<PortPair<String,Integer>>>> scannedIface = scanInterface(nic,isNet);
                     scanedRes.addAll(scannedIface);
                 } catch (IOException ignored) {
                 }
             }).start();
         }
+
         // should be blocked execution till all thread finishes
         try {
             data.init(scanedRes);

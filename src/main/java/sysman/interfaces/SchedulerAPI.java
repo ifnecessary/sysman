@@ -13,7 +13,7 @@ import javax.tools.*;
 public interface SchedulerAPI extends ProcessAPI {
     // getting program path aand schedule to execute
 
-    default OutboundData oneTimeTask(String programPath,int runIn,TimeUnit unit, Boolean isNet){
+    default OutboundData scheduleProcess(String programPath,int runIn,TimeUnit unit, Boolean isNet){
         ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(5);
         // execute  when
         scheduler.schedule(()->{createProcess(programPath,false);},runIn,unit);

@@ -18,7 +18,7 @@ import java.util.List;
 
 
 public interface FileAPI {
-    default OutboundData createFile(boolean isNet,String fname){
+    default OutboundData createFile(String fname, boolean isNet){
         File file = new File(fname);
         Integer status=file.exists()?1:0;
         if(isNet){
@@ -33,7 +33,7 @@ public interface FileAPI {
         return null;
     }
 
-    default OutboundData readFile(boolean isNet, String path){
+    default OutboundData readFile(String path,boolean isNet){
         Path p= Paths.get(path);
         try {
            if(isNet){
@@ -60,9 +60,9 @@ public interface FileAPI {
 
     }
 
-    default OutboundData getFileHash(String path,String hashAlgo,boolean isNet){
-        if(hashAlgo.isEmpty())
-            hashAlgo="SHA-256";
+    default OutboundData getFileHash(String path,boolean isNet){
+       // read from config file the hash algorithm
+        String hashAlgo="SHA-256";
         try {
             MessageDigest digest=MessageDigest.getInstance(hashAlgo);
             Path p= Paths.get(path);
