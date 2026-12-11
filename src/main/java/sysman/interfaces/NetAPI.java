@@ -82,11 +82,10 @@ public interface NetAPI {
     private ArrayList<Integer> L4Scan(String target,String protocol)  throws IOException {
 
             InetAddress host=InetAddress.getByName(target);
-            ArrayList<Integer> ports=new ArrayList<>();
             if(!host.isReachable(5)){
-                ports.add(-1);
-                return ports;
+                return null;
             }
+            ArrayList<Integer> ports=new ArrayList<>();
             for(Map.Entry<Integer,String> port:PORTS.entrySet()){
                     Socket sock=new Socket();
                     SocketAddress sockAddr=new InetSocketAddress(host,port.getKey());
@@ -108,62 +107,56 @@ public interface NetAPI {
         long mask = prefix == 0 ? 0 : (0xFFFFFFFFL << (32 - prefix)) & 0xFFFFFFFFL;
         long network = ip & mask;
         long broadcast = network | (~mask & 0xFFFFFFFFL);
+        // host ip <---> [list of opened ports]
         HashMap<String, ArrayList<Integer>> scannedOutput=new HashMap<>();
         for (long candidate = network + 1; candidate < broadcast; candidate++) {
                 if (candidate == ip) continue;   // self
                 String target = toIp(candidate);
-                AtomicReference<ArrayList<Integer>> openedPorts= new AtomicReference<>(new ArrayList<>());
+
                 new Thread(() -> {
                     try {
-                    ArrayList<Integer> ports=L4Scan(target, protocol);
-                     if(ports.getFirst()!=-1)
-                         openedPorts.set(ports);
-                     } catch (IOException ignored) {}
+                    @Nullable
+                    ArrayList<Integer> openedPorts=L4Scan(target, protocol);
+                    if(openedPorts!=null){
+                        scannedOutput.put(target, openedPorts);
+                    }
+                    } catch (IOException ignored) {}
                 }).start();
-                if(!openedPorts.get().isEmpty())
-                    scannedOutput.put(target, openedPorts.get());
-            }
+        }
         if(!scannedOutput.isEmpty())
              return scannedOutput;
         return null;
     }
 
-    private int scanInterface(
+    private ArrayList<HashMap<String,ArrayList<Integer>>> scanInterface(
             NetworkInterface nic,
             String protocol
     ) throws IOException {
+
+        ArrayList<HashMap<String,ArrayList<Integer>>> listOfHostPorts=new ArrayList<>();
 
         for (InterfaceAddress ia : nic.getInterfaceAddresses()) {
             InetAddress addr = ia.getAddress();
             if (!(addr instanceof Inet4Address)) continue;
             new Thread(()->{
-             @Nullable // res might be null
+             String selfAddress=addr.getHostName();
+             @Nullable
              HashMap<String,ArrayList<Integer>> res= scanSubnet(ia,protocol);
-
-
+             if(res!=null)
+                 listOfHostPorts.add(res);
             }).start();
-
-
         }
-
-
-        return 0;
+        return listOfHostPorts;
     }
 
 
-    default int scan(String protocol,boolean isNet) throws SocketException {
+    default  ArrayList<HashMap<String,ArrayList<Integer>>> scan(String protocol,boolean isNet) throws SocketException {
         if(!protocol.equalsIgnoreCase("tcp") && !protocol.equalsIgnoreCase("udp")) {
             return -1;
         }
 
         Enumeration<NetworkInterface> nics = NetworkInterface.getNetworkInterfaces();
-
-        // flow hierarchy
-        // nic ---> subnet ----> targets ----> ports
-        //  nic per thread
-        // subnet per thread
-        //  target per thread
-        //  one  thread for all ports
+        ArrayList<HashMap<String,ArrayList<Integer>>> scanedRes=new ArrayList<>();
 
         while (nics.hasMoreElements()) {
 
@@ -173,15 +166,15 @@ public interface NetAPI {
             // on each iface separate thread is working
             new Thread(()->{
                     try {
-                        // returns
-                        scanInterface(nic,protocol);
+                    ArrayList<HashMap<String,ArrayList<Integer>>> scannedIface=scanInterface(nic,protocol);
+                    scanedRes.addAll(scannedIface);
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }
                 }).start();
-
         }
 
-        return 0;
+        return scanedRes;
 }
+
 }
