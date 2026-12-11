@@ -1,15 +1,17 @@
 package sysman.interfaces;
 
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import sysman.Types.OutboundData;
 
+import javax.sound.sampled.Port;
 import java.io.IOException;
 import java.net.*;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
+
 
 
 // not requiring jni
@@ -18,6 +20,7 @@ import java.util.concurrent.atomic.AtomicReference;
 // each function of NetAPI can be used as separate routine.
 // it is built liike this deliberately to be reused component
 public interface NetAPI {
+    record PortPair<A,B>(A service,B number) {}
     HashMap<Integer, String> PORTS = new HashMap<>(Map.ofEntries(
             Map.entry(20, "FTP-DATA"),
             Map.entry(21, "FTP"),
@@ -68,113 +71,133 @@ public interface NetAPI {
 
 
     // toLong() function is built by ai
-    private  long toLong(byte[] b) {
+    private long toLong(byte[] b) {
         return ((b[0] & 0xFFL) << 24) | ((b[1] & 0xFFL) << 16)
-                | ((b[2] & 0xFFL) << 8)  |  (b[3] & 0xFFL);
+                | ((b[2] & 0xFFL) << 8) | (b[3] & 0xFFL);
     }
+
     // toIp() function built by ai
-    private  String toIp(long a) {
+    private String toIp(long a) {
         return ((a >>> 24) & 0xFF) + "." + ((a >>> 16) & 0xFF) + "."
                 + ((a >>> 8) & 0xFF) + "." + (a & 0xFF);
     }
 
 
-    private ArrayList<Integer> L4Scan(String target,String protocol)  throws IOException {
-
-            InetAddress host=InetAddress.getByName(target);
-            if(!host.isReachable(5)){
+    private ArrayList<PortPair<String,Integer>>  tcpScan(String target, String protocol,boolean isNet) throws IOException {
+        InetAddress host = InetAddress.getByName(target);
+        if (!host.isReachable(3000)) {
+            // sends ICMP packets which might get blocked by some kernel networking modules
+            // but for this case its okay
+            return null;
+        }
+        if(!isNet) {
+            System.out.println(target+" is up!");
+        }
+        ArrayList<PortPair<String,Integer>> ports = new ArrayList<>();
+            for (Map.Entry<Integer, String> port : PORTS.entrySet()) {
+                Socket sock = new Socket();
+                SocketAddress sockAddr = new InetSocketAddress(host, port.getKey());
+                try {
+                    sock.connect(sockAddr);
+                    ports.add((new PortPair<>(port.getValue(), port.getKey())));
+                    sock.close();
+                } catch (IOException ignored) {
+                    // executes if port is closed
+                }
+            }
+        if(ports.isEmpty())
                 return null;
-            }
-            ArrayList<Integer> ports=new ArrayList<>();
-            for(Map.Entry<Integer,String> port:PORTS.entrySet()){
-                    Socket sock=new Socket();
-                    SocketAddress sockAddr=new InetSocketAddress(host,port.getKey());
-                    try {
-                        sock.connect(sockAddr);
-                        ports.add(port.getKey());
-                        sock.close();
-                    } catch (IOException ignored) {}
-            }
-            return ports;
+        return ports;
     }
 
 
-
-    private HashMap<String, ArrayList<Integer>> scanSubnet(InterfaceAddress ia, String protocol) {
+    private HashMap<String,ArrayList<PortPair<String,Integer>>> scanSubnet(InterfaceAddress ia, String protocol,boolean isNet) {
         InetAddress addr = ia.getAddress();
         int prefix = ia.getNetworkPrefixLength();
         long ip = toLong(addr.getAddress());
         long mask = prefix == 0 ? 0 : (0xFFFFFFFFL << (32 - prefix)) & 0xFFFFFFFFL;
         long network = ip & mask;
         long broadcast = network | (~mask & 0xFFFFFFFFL);
-        // host ip <---> [list of opened ports]
-        HashMap<String, ArrayList<Integer>> scannedOutput=new HashMap<>();
+        HashMap<String, ArrayList<PortPair<String,Integer>>> scannedOutput = new HashMap<>();
         for (long candidate = network + 1; candidate < broadcast; candidate++) {
-                if (candidate == ip) continue;   // self
-                String target = toIp(candidate);
-
-                new Thread(() -> {
-                    try {
-                    @Nullable
-                    ArrayList<Integer> openedPorts=L4Scan(target, protocol);
-                    if(openedPorts!=null){
+            if (candidate == ip) continue;   // self
+            String target = toIp(candidate);
+            new Thread(() -> {
+                try {
+                    ArrayList<PortPair<String,Integer>>  openedPorts = tcpScan(target, protocol,isNet);
+                    if (openedPorts != null) {
                         scannedOutput.put(target, openedPorts);
+                        if(!isNet){
+                            System.out.println("Opened ports on "+ target);
+                            openedPorts.forEach((portData) -> {
+                                System.out.println("Service: "+portData.service+" Port: "+portData.number);
+                            });
+                        }
                     }
-                    } catch (IOException ignored) {}
-                }).start();
+                } catch (IOException ignored) {
+                }
+            }).start();
         }
-        if(!scannedOutput.isEmpty())
-             return scannedOutput;
+        if (!scannedOutput.isEmpty())
+            return scannedOutput;
         return null;
     }
 
-    private ArrayList<HashMap<String,ArrayList<Integer>>> scanInterface(
+    private ArrayList<HashMap<String, ArrayList<PortPair<String,Integer>>>> scanInterface(
             NetworkInterface nic,
-            String protocol
+            String protocol,
+            boolean isNet
     ) throws IOException {
 
-        ArrayList<HashMap<String,ArrayList<Integer>>> listOfHostPorts=new ArrayList<>();
+        // why like this?
+        ArrayList<HashMap<String,ArrayList<PortPair<String,Integer>>>> listOfHostPorts = new ArrayList<>();
 
         for (InterfaceAddress ia : nic.getInterfaceAddresses()) {
             InetAddress addr = ia.getAddress();
             if (!(addr instanceof Inet4Address)) continue;
-            new Thread(()->{
-             String selfAddress=addr.getHostName();
-             @Nullable
-             HashMap<String,ArrayList<Integer>> res= scanSubnet(ia,protocol);
-             if(res!=null)
-                 listOfHostPorts.add(res);
+
+            if(!isNet){
+                System.out.println("Scanning subnet of: " +addr.getHostName());
+            }
+            // separate threads scanning each subnet
+            new Thread(() -> {
+                HashMap<String,ArrayList<PortPair<String,Integer>>> res = scanSubnet(ia, protocol,isNet);
+                if (res != null)
+                    listOfHostPorts.add(res);
             }).start();
         }
         return listOfHostPorts;
     }
 
 
-    default  ArrayList<HashMap<String,ArrayList<Integer>>> scan(String protocol,boolean isNet) throws SocketException {
-        if(!protocol.equalsIgnoreCase("tcp") && !protocol.equalsIgnoreCase("udp")) {
-            return -1;
+    public default OutboundData scan(String protocol, boolean isNet) throws SocketException {
+        OutboundData data = new OutboundData();
+        if (!protocol.equalsIgnoreCase("tcp") && !protocol.equalsIgnoreCase("udp")) {
+            return data;
         }
 
         Enumeration<NetworkInterface> nics = NetworkInterface.getNetworkInterfaces();
-        ArrayList<HashMap<String,ArrayList<Integer>>> scanedRes=new ArrayList<>();
+        ArrayList<HashMap<String, ArrayList<PortPair<String,Integer>>>> scanedRes = new ArrayList<>();
 
         while (nics.hasMoreElements()) {
-
             NetworkInterface nic = nics.nextElement();
             if (!nic.isUp() || nic.isLoopback()) continue;
             // if iface is not down and is not loopback
             // on each iface separate thread is working
-            new Thread(()->{
-                    try {
-                    ArrayList<HashMap<String,ArrayList<Integer>>> scannedIface=scanInterface(nic,protocol);
+            new Thread(() -> {
+                try {
+                    ArrayList<HashMap<String, ArrayList<PortPair<String,Integer>>>> scannedIface = scanInterface(nic, protocol,isNet);
                     scanedRes.addAll(scannedIface);
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                }).start();
+                } catch (IOException ignored) {
+                }
+            }).start();
         }
-
-        return scanedRes;
-}
-
+        // should be blocked execution till all thread finishes
+        try {
+            data.init(scanedRes);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        return data;
+    }
 }
