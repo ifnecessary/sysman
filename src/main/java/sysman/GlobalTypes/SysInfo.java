@@ -1,4 +1,4 @@
-package sysman.Types;
+package sysman.GlobalTypes;
 
 import java.io.Serial;
 import java.io.Serializable;

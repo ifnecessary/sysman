@@ -1,7 +1,8 @@
 package sysman.interfaces;
 
-import sysman.Types.OutboundData;
-import sysman.Types.Processc;
+import org.jetbrains.annotations.Nullable;
+import sysman.GlobalTypes.OutboundData;
+import sysman.GlobalTypes.Processc;
 
 import java.io.*;
 import java.nio.ByteBuffer;
@@ -54,7 +55,7 @@ public interface ProcessAPI {
        return null;
     }
 
-    default  OutboundData createProcess(String executable, boolean isNet){
+    default  OutboundData createProcess(@Nullable String executable, boolean isNet){
         long pid=0;
         try {
             Process process = new ProcessBuilder(executable).start();
@@ -74,7 +75,7 @@ public interface ProcessAPI {
         return null;
     }
 
-    default OutboundData terminateProcess(String pid, boolean  isNet){
+    default OutboundData terminateProcess(@Nullable String pid, boolean  isNet){
 
        // Atomic concept implements "if (condition) then update" approach
         // in multi threaded program it prevents race conditions

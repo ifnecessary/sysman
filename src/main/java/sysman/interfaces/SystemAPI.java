@@ -1,9 +1,8 @@
 package sysman.interfaces;
-import sysman.Types.OutboundData;
-import sysman.Types.SysInfo;
-import sysman.Types.Thread;
+import sysman.GlobalTypes.OutboundData;
+import sysman.GlobalTypes.SysInfo;
+import sysman.GlobalTypes.Thread;
 
-import javax.management.RuntimeErrorException;
 import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;

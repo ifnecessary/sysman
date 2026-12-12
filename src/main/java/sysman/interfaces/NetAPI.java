@@ -1,10 +1,7 @@
 package sysman.interfaces;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-import sysman.Types.OutboundData;
+import sysman.GlobalTypes.OutboundData;
 
-import javax.sound.sampled.Port;
 import java.io.IOException;
 import java.net.*;
 import java.util.ArrayList;

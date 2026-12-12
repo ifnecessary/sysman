@@ -1,23 +1,38 @@
 package sysman.interfaces;
-import sysman.Types.OutboundData;
-import sysman.abstracts.API;
+import org.jetbrains.annotations.Nullable;
+import sysman.GlobalTypes.OutboundData;
 
-import java.util.List;
+import java.io.IOException;
 import java.util.concurrent.*;
-import javax.tools.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 
-// mplement ths. does not require JNI.
-
-
-public interface SchedulerAPI extends ProcessAPI {
-    // getting program path aand schedule to execute
-
-    default OutboundData scheduleProcess(String programPath,int runIn,TimeUnit unit, Boolean isNet){
+public interface SchedulerAPI {
+    default OutboundData scheduleProcess(
+           @Nullable String programPath,
+           @Nullable Integer runIn,
+           @Nullable  TimeUnit unit,
+           @Nullable  Boolean isNet
+    ){
+        OutboundData data = new OutboundData();
+        AtomicBoolean failedToStartProgram = new AtomicBoolean(false);
         ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(5);
-        // execute  when
-        scheduler.schedule(()->{createProcess(programPath,false);},runIn,unit);
-        return null;
+        scheduler.schedule(()->{
+            try {
+                new ProcessBuilder(programPath).start();
+            } catch (IOException e) {
+                failedToStartProgram.set(true);
+            }
+        },runIn,unit);
+        if(failedToStartProgram.get()){
+            return data;
+        }
+        try {
+            data.init(true);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        return data;
     }
 
 }

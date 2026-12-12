@@ -1,8 +1,8 @@
 package sysman.classes;
 
 
-import sysman.Types.InboundData;
-import sysman.Types.OutboundData;
+import sysman.GlobalTypes.InboundData;
+import sysman.GlobalTypes.OutboundData;
 import sysman.abstracts.Protocol;
 
 import java.io.ObjectInputStream;

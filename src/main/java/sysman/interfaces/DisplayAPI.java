@@ -1,11 +1,10 @@
 package sysman.interfaces;
 
-import sysman.Types.OutboundData;
+import sysman.GlobalTypes.OutboundData;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 

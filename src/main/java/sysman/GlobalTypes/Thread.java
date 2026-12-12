@@ -1,4 +1,4 @@
-package sysman.Types;
+package sysman.GlobalTypes;
 
 public class Thread {
     private String name;

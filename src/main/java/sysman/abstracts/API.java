@@ -1,12 +1,11 @@
 package sysman.abstracts;
 
 
-import sysman.Types.InboundData;
-import sysman.Types.OutboundData;
+import sysman.GlobalTypes.InboundData;
+import sysman.GlobalTypes.OutboundData;
+import sysman.LocalTypes.TetraFunction;
+import sysman.LocalTypes.TriFunction;
 import sysman.interfaces.*;
-
-import sysman.Types.InboundData;
-import sysman.Types.OutboundData;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -24,7 +23,10 @@ public abstract class API implements
         SchedulerAPI
 {
   protected Map<Integer, Function<Boolean, OutboundData>> info_apis=new HashMap<>();
-  protected   Map<Integer, BiFunction<String, Boolean, OutboundData>> action_apis=new HashMap<>();
+  protected Map<Integer, BiFunction<String, Boolean, OutboundData>> action_apis=new HashMap<>();
+  protected Map<Integer, TriFunction<Object,Object,Object,OutboundData>> triaction_apis=new HashMap<>();
+  protected Map<Integer, TetraFunction<Object,Object,Object,Object,OutboundData>> tetraaction_apis=new HashMap<>();
+
   public abstract OutboundData build(InboundData in, boolean isNet);
   protected abstract   void registerInfoApis();
   protected abstract   void registerActionApis();

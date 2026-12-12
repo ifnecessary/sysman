@@ -1,24 +1,22 @@
 package sysman.interfaces;
 
-import sysman.Types.OutboundData;
+import org.jetbrains.annotations.Nullable;
+import sysman.GlobalTypes.OutboundData;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.ByteBuffer;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.Key;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 
 
 public interface FileAPI {
-    default OutboundData createFile(String fname, boolean isNet){
+    default OutboundData createFile(@Nullable String fname, boolean isNet){
         File file = new File(fname);
         Integer status=file.exists()?1:0;
         if(isNet){
@@ -33,7 +31,7 @@ public interface FileAPI {
         return null;
     }
 
-    default OutboundData readFile(String path,boolean isNet){
+    default OutboundData readFile(@Nullable String path,boolean isNet){
         Path p= Paths.get(path);
         try {
            if(isNet){
@@ -60,7 +58,7 @@ public interface FileAPI {
 
     }
 
-    default OutboundData getFileHash(String path,boolean isNet){
+    default OutboundData getFileHash(@Nullable String path,boolean isNet){
        // read from config file the hash algorithm
         String hashAlgo="SHA-256";
         try {

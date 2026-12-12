@@ -1,6 +1,6 @@
 package sysman.classes;
 
-import sysman.Types.InboundData;
+import sysman.GlobalTypes.InboundData;
 import sysman.abstracts.Protocol;
 
 import java.io.IOException;
@@ -51,6 +51,7 @@ public class Local extends Protocol {
                    }
                    else {
                        InboundData data = new InboundData();
+                       // set all args to null
                        data.setCode(code);
                        build(data, false); // ignoring returned object which is null for net false
                    }
