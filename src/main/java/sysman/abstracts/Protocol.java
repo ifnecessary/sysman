@@ -2,66 +2,42 @@ package sysman.abstracts;
 import sysman.GlobalTypes.InboundData;
 import sysman.GlobalTypes.OutboundData;
 
+import java.util.ArrayList;
+import java.util.concurrent.TimeUnit;
 
-import java.util.Properties;
-import java.util.function.Function;
 
 public abstract class Protocol extends API {
-    // no jni  involved functions:
-    //  encrypt/decrrypt file
-    //  script and task scheduler
-    //  network scanner + simple nic dump data
-    // done
 
     @Override
-    public void registerInfoApis(){
-        info_apis.put(111, this::screenshot);
-        info_apis.put(117, this::dumpProcesses);
-        info_apis.put(119, this::sysInfo);
-        info_apis.put(125,this::sysClipboard); // ?
-        info_apis.put(159,this::scan);
+    public OutboundData exec(InboundData in, boolean net){
+        // calling API with provided args
+        int code= in.getCode();
+        ArrayList<Object> args = in.getArguments();
+        return switch (code) {
+            case 111 -> screenshot(net);
+            case 117 -> dumpProcesses(net);
+            case 119 -> sysInfo(net);
+            case 125 -> sysClipboard(net);
+            case 159 -> scan(net);
+            case 303 -> terminateProcess((String) args.getFirst(), net);
+            case 308 -> createProcess((String) args.getFirst(), net);
+            case 350 -> createFile((String) args.getFirst(), net);
+            case 351 -> readFile((String) args.getFirst(), net);
+            case 352 -> getFileHash((String) args.getFirst(), net);
+            case 372 -> scheduleProcess((String) args.getFirst(), (Integer) args.get(1), (TimeUnit) args.get(2), net);
+
+
+            default -> null;
+        };
 
     }
 
     @Override
-    public void registerActionApis() {
-        action_apis.put(303,this::terminateProcess);
-        action_apis.put(308,this::createProcess);
-        action_apis.put(350,this::createFile);
-        action_apis.put(351,this::readFile);
-        action_apis.put(352,this::getFileHash);
-        tetraaction_apis.put(372,this::scheduleProcess);
-
+    public void dumpDocs(){
+            docs.forEach((k,v)->{
+               System.out.println("Code:"+k+" ----> "+v);
+            });
     }
-
-
-    // build also is responsible for preparing arguments for apis
-    @Override
-    public OutboundData build(InboundData in, boolean net){
-        Integer code= in.getCode();
-        // extract args from in (provided in sequence by client)
-        // api functions itself ask for args if not net mode
-        // in that case provided args are null automatically set by local api before executing build()
-
-        if(code>=100 && code<=200) {
-            // 100-200 range for mono args
-            // function itself asks for args if net
-            Function<Boolean, OutboundData> api=info_apis.get(code);
-            // update on passing arguments
-            return api.apply(net);
-        }
-        else if(code>=300 && code<=400) {
-            // pass extracted args in sequence
-            // 300-400 bi args
-        }else if(code>=500 && code<=600) {
-            // 500-600 tri args
-        }
-        else if(code>=700 && code<=800) {
-            // 700-800 tetra args
-        }
-        return null;
-    }
-
 
 
 }

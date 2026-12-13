@@ -9,6 +9,7 @@ import java.util.ArrayList;
 public class InboundData implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
+    // code identifies API
     private int code;
     private ArrayList<Object> arguments;
 
@@ -19,7 +20,7 @@ public class InboundData implements Serializable {
         this.code = code;
     }
 
-    public ArrayList<Object> getArgument() {return arguments;}
+    public ArrayList<Object> getArguments() {return arguments;}
     public void addArgument(Object argument) {this.arguments.add(argument);}
 
 

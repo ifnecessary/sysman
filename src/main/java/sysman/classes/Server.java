@@ -3,7 +3,8 @@ package sysman.classes;
 
 import sysman.GlobalTypes.InboundData;
 import sysman.GlobalTypes.OutboundData;
-import sysman.abstracts.Protocol;
+import sysman.abstracts.Backend;
+
 
 import java.io.ObjectInputStream;
 import java.net.*;
@@ -11,13 +12,12 @@ import java.net.*;
 import java.io.IOException;
 
 
-public class Server extends Protocol {
+public class Server extends Backend {
    private boolean debug=true;
     private boolean quit = false;
     private ServerSocket serverSocket;
     private Socket connection;
     public Server(String ip, int port) {
-        registerApis();
         try {
             serverSocket = new ServerSocket();
             configure(ip,port);
@@ -65,8 +65,7 @@ public class Server extends Protocol {
             throw new IOException();
           }
     }
-    // code-->bytecode(instruction for runtime engine)
-    
+
     // main server loop
     private void run() throws IOException {
         int counter=1;
@@ -76,7 +75,7 @@ public class Server extends Protocol {
                     break;
                 if(debug)
                     System.out.println("["+(counter++)+"] User has requested execution of "+in.getCode());
-                OutboundData out=build(in,true);
+                OutboundData out= execute(in,true);
                 out.send(connection);
         }
     }

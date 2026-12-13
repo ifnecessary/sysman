@@ -1,14 +1,13 @@
 package sysman.classes;
 
 import sysman.GlobalTypes.InboundData;
-import sysman.abstracts.Protocol;
+import sysman.abstracts.Backend;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
 
-public class Local extends Protocol {
-    private int warningCount=0;
-   private void instruction(){
+public class Local extends Backend {
+    private void instruction(){
 
    }
 
@@ -16,7 +15,7 @@ public class Local extends Protocol {
    }
 
    private void banner(){
-        // displays code -- description mapping
+        dumpDocs();
    }
    private void warning(){
    }
@@ -24,7 +23,7 @@ public class Local extends Protocol {
    }
 
    public Local() {
-       registerApis();
+
        instruction();
        while(true) {
            banner();
@@ -40,7 +39,8 @@ public class Local extends Protocol {
                    int code=buff.getInt();
                    if(code!=0 && (code<100 || code>400)){
                        warning();
-                       if(warningCount==3){
+                       int warningCount = 0;
+                       if(warningCount ==3){
                            System.err.println("[!] too many warnings!");
                            System.err.println("[!] read the program instruction!");
                            break;
@@ -53,7 +53,7 @@ public class Local extends Protocol {
                        InboundData data = new InboundData();
                        // set all args to null
                        data.setCode(code);
-                       build(data, false); // ignoring returned object which is null for net false
+                       execute(data, false); // ignoring returned object which is null for net false
                    }
                }
            }catch (IOException e) {

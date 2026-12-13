@@ -55,7 +55,7 @@ public interface ProcessAPI {
        return null;
     }
 
-    default  OutboundData createProcess(@Nullable String executable, boolean isNet){
+    default  OutboundData createProcess(@Nullable String executable, Boolean isNet){
         long pid=0;
         try {
             Process process = new ProcessBuilder(executable).start();
@@ -75,7 +75,7 @@ public interface ProcessAPI {
         return null;
     }
 
-    default OutboundData terminateProcess(@Nullable String pid, boolean  isNet){
+    default OutboundData terminateProcess(@Nullable String pid, Boolean  isNet){
 
        // Atomic concept implements "if (condition) then update" approach
         // in multi threaded program it prevents race conditions
