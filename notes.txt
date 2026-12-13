@@ -1,0 +1,28 @@
+
+    // tasks:
+
+
+        [check]
+
+        jni ideas
+
+        + windows update specifications dump with JNI
+
+        2. customl lib architecture
+
+
+program bi-dirrectional  flow:
+serrver/local  ---->  backend (validates, prompts user if local mode) ----> protocol execute ----> api gateway (provides validators)
+--->  api routine
+
+validtion  is per api. validation is api specific.
+
+code <----> API,validation
+
+
+
+bytecode ----> runtime
+
+instrruct the runtime program
+
+JIT compiles bytecode to native

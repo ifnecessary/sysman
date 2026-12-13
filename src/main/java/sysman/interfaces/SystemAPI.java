@@ -1,4 +1,5 @@
 package sysman.interfaces;
+import sysman.GlobalTypes.InboundData;
 import sysman.GlobalTypes.OutboundData;
 import sysman.GlobalTypes.SysInfo;
 import sysman.GlobalTypes.Thread;
@@ -17,7 +18,7 @@ import java.awt.Toolkit;
 
 // dump sys info
 public interface SystemAPI {
-     default OutboundData sysInfo(boolean isNet)  {
+     default OutboundData sysInfo(InboundData in,  boolean isNet)  {
        OperatingSystemMXBean osLevel= ManagementFactory.getOperatingSystemMXBean();
        ThreadMXBean threadLevel= ManagementFactory.getThreadMXBean();
 
@@ -61,7 +62,7 @@ public interface SystemAPI {
     }
 
 
-      default OutboundData sysClipboard(boolean isNet)   {
+      default OutboundData sysClipboard(InboundData in, boolean isNet)   {
         Toolkit toolkit= Toolkit.getDefaultToolkit();
         Clipboard clip= toolkit.getSystemClipboard();
         Transferable transferable=clip.getContents(null);

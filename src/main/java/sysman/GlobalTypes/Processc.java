@@ -23,12 +23,15 @@ public class Processc implements Serializable {
     }
 
    public void dump(boolean childrenDump){
-       System.out.println("PID/NAME/USER/:"+name+" "+user+" "+pid);
+       System.out.println("PID:NAME:USER:"+name+" "+user+" "+pid);
        if(childrenDump) {
            System.out.print("Children:");
            for (Processc child : children)
                child.dump(false);
        }
    }
+
+
+
 
 }

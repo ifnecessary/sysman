@@ -1,19 +1,26 @@
 package sysman.interfaces;
 import org.jetbrains.annotations.Nullable;
+import sysman.GlobalTypes.InboundData;
 import sysman.GlobalTypes.OutboundData;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 
-public interface SchedulerAPI {
+public interface SchedulerAPI extends APIConfig {
     default OutboundData scheduleProcess(
-           @Nullable String programPath,
-           @Nullable Integer runIn,
-           @Nullable  TimeUnit unit,
-           @Nullable  Boolean isNet
+            InboundData in,
+           Boolean isNet
     ){
+        if(!isNet)
+            locScheduleProc(in);
+        valScheduleProc(in);
+        ArrayList<Object> args=in.getArguments();
+        String programPath=args.getFirst().toString();
+        int runIn=(Integer) args.get(1);
+        TimeUnit unit=(TimeUnit) args.get(2);
         OutboundData data = new OutboundData();
         AtomicBoolean failedToStartProgram = new AtomicBoolean(false);
         ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(5);

@@ -1,5 +1,6 @@
 package sysman.interfaces;
 
+import sysman.GlobalTypes.InboundData;
 import sysman.GlobalTypes.OutboundData;
 
 import javax.imageio.ImageIO;
@@ -11,7 +12,7 @@ import java.io.IOException;
 
 
 public interface DisplayAPI {
-     default OutboundData screenshot(Boolean isNet){
+     default OutboundData screenshot(InboundData in, Boolean isNet){
          Rectangle rect = new Rectangle();
          rect.height=Toolkit.getDefaultToolkit().getScreenSize().height;
          rect.width=Toolkit.getDefaultToolkit().getScreenSize().width;
@@ -43,7 +44,6 @@ public interface DisplayAPI {
          }
     }
 
-    // other functions
 
 
 }

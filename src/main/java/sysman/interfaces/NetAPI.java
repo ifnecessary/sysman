@@ -1,5 +1,6 @@
 package sysman.interfaces;
 
+import sysman.GlobalTypes.InboundData;
 import sysman.GlobalTypes.OutboundData;
 
 import java.io.IOException;
@@ -166,7 +167,7 @@ public interface NetAPI {
     }
 
 
-     default OutboundData scan(boolean isNet)  {
+     default OutboundData scan(InboundData in, boolean isNet)  {
         OutboundData data = new OutboundData();
          Enumeration<NetworkInterface> nics = null;
          try {

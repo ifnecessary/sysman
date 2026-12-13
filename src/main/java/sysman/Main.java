@@ -14,13 +14,9 @@ public class Main {
 //        System.loadLibrary("jysec");
 //
 //    }
-    private static void info(){
 
-    }
     public static void main(String[] args) {
-        // program supports both networking and
-        // local mode
-        info();
+        // program supports both networking and local mode
         if(args.length>=1){
             String mode=args[0];
             if(mode.equals("net")) {

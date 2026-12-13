@@ -5,62 +5,43 @@ import sysman.abstracts.Backend;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.util.Scanner;
 
 public class Local extends Backend {
-    private void instruction(){
+    private void instruction() {
 
-   }
+    }
 
-   private void bye(){
-   }
+    private void bye() {
+        System.out.println("Tschus!");
+        System.exit(0);
+    }
 
-   private void banner(){
+    private void banner() {
         dumpDocs();
-   }
-   private void warning(){
-   }
-   private void error(){
-   }
+    }
 
-   public Local() {
+    private void error() {
+        System.out.println("API code is required!");
+    }
 
-       instruction();
-       while(true) {
-           banner();
-           ByteBuffer buff=ByteBuffer.allocate(64);
-           buff.putLong(0);
-           try {
-               if(System.in.read(buff.array())==0){
-                   error();
-                   break;
-               }
-               else{
+    public Local() {
+        instruction();
+        while (true) {
+            banner();
+            Scanner sc = new Scanner(System.in);
+            int code = sc.nextInt();
+            if (code == 0)
+                bye();
+            else {
+                InboundData data = new InboundData();
+                data.setCode(code);
+                if (execute(data, false).failed())
+                    error();
 
-                   int code=buff.getInt();
-                   if(code!=0 && (code<100 || code>400)){
-                       warning();
-                       int warningCount = 0;
-                       if(warningCount ==3){
-                           System.err.println("[!] too many warnings!");
-                           System.err.println("[!] read the program instruction!");
-                           break;
-                       }
-                   }
-                   else if(code==0) {
-                       throw new IOException("quit");
-                   }
-                   else {
-                       InboundData data = new InboundData();
-                       // set all args to null
-                       data.setCode(code);
-                       execute(data, false); // ignoring returned object which is null for net false
-                   }
-               }
-           }catch (IOException e) {
-               bye();
-               break;
-           }
+            }
 
-       }
+        }
     }
 }
+

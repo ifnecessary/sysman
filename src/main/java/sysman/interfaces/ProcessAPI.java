@@ -1,6 +1,6 @@
 package sysman.interfaces;
 
-import org.jetbrains.annotations.Nullable;
+import sysman.GlobalTypes.InboundData;
 import sysman.GlobalTypes.OutboundData;
 import sysman.GlobalTypes.Processc;
 
@@ -17,9 +17,9 @@ import java.util.stream.Stream;
 // might include native binary binding
 
 
-public interface ProcessAPI {
+public interface ProcessAPI extends APIConfig {
 
-    default OutboundData dumpProcesses(Boolean isNet){
+    default OutboundData dumpProcesses(InboundData in,Boolean isNet){
         // Stream is reference to data with useful methods
         ArrayList<Processc> processes_ls=new ArrayList<>();
         Stream<ProcessHandle> processes=ProcessHandle.allProcesses();
@@ -55,7 +55,14 @@ public interface ProcessAPI {
        return null;
     }
 
-    default  OutboundData createProcess(@Nullable String executable, Boolean isNet){
+
+    default  OutboundData createProcess(InboundData in, Boolean isNet){
+        if(!isNet)
+            locCreateProcess(in);
+        if(valCrTermProcess(in))
+            return validationFail();
+
+        String executable=in.getArguments().getFirst().toString();
         long pid=0;
         try {
             Process process = new ProcessBuilder(executable).start();
@@ -75,10 +82,14 @@ public interface ProcessAPI {
         return null;
     }
 
-    default OutboundData terminateProcess(@Nullable String pid, Boolean  isNet){
-
+    default OutboundData terminateProcess(InboundData in, Boolean  isNet){
        // Atomic concept implements "if (condition) then update" approach
         // in multi threaded program it prevents race conditions
+        if(!isNet)
+            locTerminateProcess(in);
+        if(valCrTermProcess(in))
+            return validationFail();
+        String pid=in.getArguments().getFirst().toString();
        AtomicInteger status= new AtomicInteger();
        Optional<ProcessHandle> p= ProcessHandle.of(Integer.parseInt(pid));
        p.ifPresent(handle->{

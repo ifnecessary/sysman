@@ -1,6 +1,6 @@
 package sysman.interfaces;
 
-import org.jetbrains.annotations.Nullable;
+import sysman.GlobalTypes.InboundData;
 import sysman.GlobalTypes.OutboundData;
 
 import java.io.File;
@@ -15,8 +15,13 @@ import java.util.HexFormat;
 import java.util.List;
 
 
-public interface FileAPI {
-    default OutboundData createFile(@Nullable String fname, boolean isNet){
+public interface FileAPI extends APIConfig {
+    default OutboundData createFile(InboundData in, boolean isNet){
+        if(!isNet)
+            locFileReadWritie(in);
+        if(valCrTermProcess(in))
+            return validationFail();
+        String fname=in.getArguments().getFirst().toString();
         File file = new File(fname);
         Integer status=file.exists()?1:0;
         if(isNet){
@@ -31,7 +36,12 @@ public interface FileAPI {
         return null;
     }
 
-    default OutboundData readFile(@Nullable String path,boolean isNet){
+    default OutboundData readFile(InboundData in,boolean isNet){
+        if(!isNet)
+            locFileReadWritie(in);
+        if(valCrTermProcess(in))
+            return validationFail();
+        String path=in.getArguments().getFirst().toString();
         Path p= Paths.get(path);
         try {
            if(isNet){
@@ -58,8 +68,13 @@ public interface FileAPI {
 
     }
 
-    default OutboundData getFileHash(@Nullable String path,boolean isNet){
+    default OutboundData getFileHash(InboundData in,boolean isNet){
        // read from config file the hash algorithm
+        if(!isNet)
+            locFileHash(in);
+        if(!valFileReadWrite(in))
+            return  validationFail();
+        String path=in.getArguments().getFirst().toString();
         String hashAlgo="SHA-256";
         try {
             MessageDigest digest=MessageDigest.getInstance(hashAlgo);

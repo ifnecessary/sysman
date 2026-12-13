@@ -5,10 +5,10 @@ import sysman.GlobalTypes.OutboundData;
 
 // gateway to backend logic
 public abstract class Backend extends Protocol {
-    // wrapper method for exec()
-    @Override
-    public OutboundData execute(InboundData in, boolean isNet){
-        return exec(in,isNet);
+
+    public OutboundData execute(InboundData in, boolean isNet) {
+        // API itself validates recieved data
+        return dispatch(in, isNet);
     }
 
 }
