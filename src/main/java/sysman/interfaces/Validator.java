@@ -2,9 +2,10 @@ package sysman.interfaces;
 
 import sysman.GlobalTypes.InboundData;
 import sysman.GlobalTypes.OutboundData;
-
 import java.util.ArrayList;
+import java.util.concurrent.TimeUnit;
 
+//  argument count and type checking
 public interface Validator {
     default OutboundData validationFail(){
         OutboundData out = new OutboundData();
@@ -13,17 +14,50 @@ public interface Validator {
     }
 
     default boolean valFileReadWrite(InboundData in){
-        return in.getArguments().size()==1;
+
+        if(in.getArguments().size()==1){
+           Object arg= in.getArguments().getFirst();
+            return arg instanceof String;
+        }
+        return false;
     }
 
 
     default boolean valCrTermProcess(InboundData in){
         ArrayList<Object> args=in.getArguments();
-        return args.size() == 1;
+        if(args.size() == 1){
+            return args.getFirst() instanceof String;
+        }
+        return false;
     }
 
 
     default boolean valScheduleProc(InboundData in){
-        return in.getArguments().size()==3;
+        ArrayList<Object> args=in.getArguments();
+        if(args.size()==3){
+          return  args.get(0) instanceof String &&
+                  args.get(1) instanceof Integer &&
+                  args.get(2) instanceof TimeUnit;
+        }
+        return false;
+    }
+
+    // validate crypto args
+    // if file is not ended with .enc  fail to decrypt
+    // if file ends with .enc fail to encrypt
+    default boolean valEnrypt(InboundData in){
+        ArrayList<Object> args=in.getArguments();
+        if(args.size()==1){
+            return args.getFirst() instanceof String;
+        }
+        return false;
+    }
+    default boolean valDecrypt(InboundData in){
+        ArrayList<Object> args=in.getArguments();
+        if(args.size()==2) {
+            return args.getFirst() instanceof String &&
+                    args.get(1) instanceof String;
+        }
+        return false;
     }
 }

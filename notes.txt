@@ -4,11 +4,9 @@
 
         [check]
 
-        jni ideas
-
-        + windows update specifications dump with JNI
-
-        2. customl lib architecture
+        crypto module
+        2. customl lib architecture java side
+        jni implementation
 
 
 program bi-dirrectional  flow:

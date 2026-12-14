@@ -17,4 +17,9 @@ public interface Prompter {
     default void locFileHash(InboundData in){
 
     }
+    default void locEncryptFile(InboundData in){
+    }
+    default void locDecryptFile(InboundData in){
+
+    }
 }
