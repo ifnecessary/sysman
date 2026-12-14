@@ -19,6 +19,7 @@ code <----> API,validation
 
 
 
+
 bytecode ----> runtime
 
 instrruct the runtime program

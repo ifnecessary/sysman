@@ -6,6 +6,9 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.FileWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -26,8 +29,7 @@ public interface CryptoAPI extends APIConfig {
         return keyGen.generateKey();
     }
     private SecretKey recoverKey(byte[] keyBytes){
-
-
+        return new SecretKeySpec(keyBytes, ALGORITHM);
     }
     default OutboundData encryptFile(InboundData in, Boolean isNet) throws Exception {
         // input file path, key  file path
@@ -41,6 +43,7 @@ public interface CryptoAPI extends APIConfig {
        String targetFile=(String) in.getArguments().getFirst();
        Path input = Paths.get(targetFile);
 
+       FileWriter fw = new FileWriter(targetFile);
        SecretKey key= generateKey();
        byte[]  keyBytes= key.getEncoded();
 
@@ -56,12 +59,22 @@ public interface CryptoAPI extends APIConfig {
         System.arraycopy(iv, 0, result, 0, IV_LENGTH);
         System.arraycopy(ciphertext, 0, result, IV_LENGTH, ciphertext.length);
         long currentTime=System.currentTimeMillis();
-        String encryptedFilePath=targetFile+"_"+currentTime+".enc";
-        Files.write(Paths.get(encryptedFilePath), result);
+        String encryptedFileName=targetFile+"_"+currentTime+".enc";
+        // rename file with .enc format
+        File f=new File(targetFile);
+        f.renameTo(new File(encryptedFileName));
+
+        // overwrite with encrypted bytes
+       FileOutputStream fos= new FileOutputStream(encryptedFileName);
+       fos.write(result,0,result.length);
+       fos.flush();
+       fos.close();
+
         String cryptoKeyFilePath=targetFile+"_"+currentTime+".key";
         new File(cryptoKeyFilePath);
         Files.write(Paths.get(cryptoKeyFilePath), keyBytes);
         OutboundData out = new OutboundData();
+        out.init(true);
         return out;
     }
 
@@ -77,10 +90,11 @@ public interface CryptoAPI extends APIConfig {
         String keyFile=(String) in.getArguments().get(1);
         Path input = Paths.get(targetFile);
 
-        byte[] keyBytes=Files.readAllBytes(Paths.get(keyFile));
+        final Path keyF = Paths.get(keyFile);
+        byte[] keyBytes=Files.readAllBytes(keyF);
 
         // recovering SecretKey from key bytes
-        SecretKey key= new SecretKeySpec(keyBytes, ALGORITHM);
+       SecretKey key= recoverKey(keyBytes);
 
         byte[] data = Files.readAllBytes(input);
 
@@ -91,7 +105,21 @@ public interface CryptoAPI extends APIConfig {
         cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(TAG_LENGTH, iv));
         byte[] plaintext = cipher.doFinal(ciphertext);
 
-        Files.write(output, plaintext);
+        FileOutputStream fos= new FileOutputStream(targetFile);
+        fos.write(plaintext,0,plaintext.length);
+        fos.flush();
+        fos.close();
+        cleanup(keyF,targetFile);
+        OutboundData data= new OutboundData();
+        data.init(true);
+        return  data;
+    }
+
+    private void cleanup(Path key,String targetFile) throws Exception {
+        String name=targetFile.substring(targetFile.lastIndexOf("_"));
+        File f=new File(targetFile);
+        f.renameTo(new File(name));
+        Files.deleteIfExists(key);
     }
 
 }

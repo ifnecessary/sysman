@@ -48,15 +48,24 @@ public interface Validator {
     default boolean valEnrypt(InboundData in){
         ArrayList<Object> args=in.getArguments();
         if(args.size()==1){
-            return args.getFirst() instanceof String;
+            if(args.getFirst() instanceof String){
+                String fname=args.getFirst().toString();
+                return !fname.contains(".enc");
+            }
+            return false;
         }
         return false;
     }
     default boolean valDecrypt(InboundData in){
         ArrayList<Object> args=in.getArguments();
         if(args.size()==2) {
-            return args.getFirst() instanceof String &&
-                    args.get(1) instanceof String;
+            if(args.getFirst()instanceof String &&args.get(1) instanceof String){}
+            {
+                String fname=args.getFirst().toString();
+                String kFName=args.get(1).toString();
+                return fname.contains(".enc") && kFName.contains(".key");
+            }
+            return false;
         }
         return false;
     }
