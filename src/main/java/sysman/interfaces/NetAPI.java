@@ -145,8 +145,6 @@ public interface NetAPI {
             NetworkInterface nic,
             boolean isNet
     ) throws IOException {
-
-        // why like this?
         ArrayList<HashMap<String,ArrayList<PortPair<String,Integer>>>> listOfHostPorts = new ArrayList<>();
 
         for (InterfaceAddress ia : nic.getInterfaceAddresses()) {

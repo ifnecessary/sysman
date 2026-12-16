@@ -8,30 +8,39 @@ import java.util.ArrayList;
 public class Processc implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
-    private String user;
-    private String name;
-    private long pid;
-    private ArrayList<Processc> children=new ArrayList<>();
-   public Processc(String user, String name, long pid) {
-        this.user=user;
-        this.name = name;
-        this.pid = pid;
+   private long pid;
+   private String ppid;
+   private String user;
+   private String cpu;
+   private String started;
+   private String name;
+
+
+    public Processc(
+                    long pid,
+                    String ppid,
+                    String user,
+                    String cpu,
+                    String started,
+                    String name
+                    ) {
+       this.ppid = ppid;
+       this.user = user;
+       this.cpu = cpu;
+       this.started = started;
+       this.name = name;
 
     }
-    public void addChild(Processc child) {
-        this.children.add(child);
+
+    public void dump(){
+        // passed formater string is written by AI.
+        System.out.printf("%-8d %-8s %-20s %-10s %-20s %s%n",
+                pid, ppid, format(user, 20), cpu, started, format(name, 60));
     }
 
-   public void dump(boolean childrenDump){
-       System.out.println("PID:NAME:USER:"+name+" "+user+" "+pid);
-       if(childrenDump) {
-           System.out.print("Children:");
-           for (Processc child : children)
-               child.dump(false);
-       }
-   }
-
-
+    private String format(String s, int max) {
+        return s.length() <= max ? s : s.substring(0, max - 3) + "...";
+    }
 
 
 }

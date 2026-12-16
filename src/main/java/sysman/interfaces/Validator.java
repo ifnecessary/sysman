@@ -13,8 +13,9 @@ public interface Validator {
         return out;
     }
 
-    default boolean valFileReadWrite(InboundData in){
-
+    default boolean valFileOperations(InboundData in){
+        System.out.print("file operations validator fn");
+        System.out.println("args size is "+in.getArguments().size());
         if(in.getArguments().size()==1){
            Object arg= in.getArguments().getFirst();
             return arg instanceof String;
@@ -25,10 +26,11 @@ public interface Validator {
 
     default boolean valCrTermProcess(InboundData in){
         ArrayList<Object> args=in.getArguments();
-        if(args.size() == 1){
+        if(args.size() == 1)
             return args.getFirst() instanceof String;
-        }
+
         return false;
+
     }
 
 
@@ -37,12 +39,11 @@ public interface Validator {
         if(args.size()==3){
           return  args.get(0) instanceof String &&
                   args.get(1) instanceof Integer &&
-                  args.get(2) instanceof TimeUnit;
+                  args.get(2) instanceof String;
         }
         return false;
     }
 
-    // validate crypto args
     // if file is not ended with .enc  fail to decrypt
     // if file ends with .enc fail to encrypt
     default boolean valEnrypt(InboundData in){
@@ -59,13 +60,14 @@ public interface Validator {
     default boolean valDecrypt(InboundData in){
         ArrayList<Object> args=in.getArguments();
         if(args.size()==2) {
-            if(args.getFirst()instanceof String &&args.get(1) instanceof String){}
+            if(args.getFirst()instanceof String && args.get(1) instanceof String){}
             {
                 String fname=args.getFirst().toString();
                 String kFName=args.get(1).toString();
                 return fname.contains(".enc") && kFName.contains(".key");
             }
-            return false;
+            // if not argument string
+
         }
         return false;
     }

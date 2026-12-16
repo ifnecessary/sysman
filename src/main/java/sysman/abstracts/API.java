@@ -18,7 +18,8 @@ public abstract class API implements
         ProcessAPI,
         FileAPI,
         NetAPI,
-        SchedulerAPI
+        SchedulerAPI,
+        CryptoAPI
 {
     HashMap<Integer, BiFunction<InboundData,Boolean,OutboundData>> apis = new HashMap<>(Map.ofEntries(
         Map.entry(111,this::screenshot),
@@ -31,9 +32,9 @@ public abstract class API implements
         Map.entry(350,this::createFile),
         Map.entry(351,this::readFile),
         Map.entry(352,this::getFileHash),
-        Map.entry(372,this::scheduleProcess)
-
-            //  fix ths
+        Map.entry(372,this::scheduleProcess),
+        Map.entry(222,this::encryptFile),
+        Map.entry(444,this::decryptFile)
     ));
 
   HashMap<Integer, String> docs = new HashMap<>(Map.ofEntries(
@@ -47,7 +48,9 @@ public abstract class API implements
           Map.entry(350, "Create a new file"),
           Map.entry(351, "Read the contents of a file"),
           Map.entry(352, "Calculate the hash of a file"),
-          Map.entry(372, "Schedule a process to run after a specified delay")
+          Map.entry(372, "Schedule a process to run after a specified delay"),
+          Map.entry(222,"Encrypt file"),
+          Map.entry(444,"Decrypt file")
   ));
   public abstract void dumpDocs();
   public abstract OutboundData dispatch(InboundData in, boolean isNet);

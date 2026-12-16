@@ -30,13 +30,20 @@ public class Local extends Backend {
         while (true) {
             banner();
             Scanner sc = new Scanner(System.in);
-            int code = sc.nextInt();
+            int code=0;
+            try {
+                code=  Integer.parseInt(sc.nextLine());
+
+            }catch (Exception e){
+                System.out.println("Invalid input!");
+                continue;
+            }
             if (code == 0)
                 bye();
             else {
                 InboundData data = new InboundData();
                 data.setCode(code);
-                if (execute(data, false).failed())
+                if (execute(data, false).isFailed())
                     error();
 
             }

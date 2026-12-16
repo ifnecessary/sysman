@@ -20,7 +20,14 @@ public interface SchedulerAPI extends APIConfig {
         ArrayList<Object> args=in.getArguments();
         String programPath=args.getFirst().toString();
         int runIn=(Integer) args.get(1);
-        TimeUnit unit=(TimeUnit) args.get(2);
+        String timeUnit_=(String) args.get(2);
+        TimeUnit timeUnit=TimeUnit.MINUTES;
+        if(timeUnit_.equals("SECONDS"))
+            timeUnit=TimeUnit.SECONDS;
+        if(timeUnit_.equals("MINUTES"))
+            timeUnit=TimeUnit.MINUTES;
+        if(timeUnit_.equals("HOURS"))
+            timeUnit=TimeUnit.HOURS;
         OutboundData data = new OutboundData();
         AtomicBoolean failedToStartProgram = new AtomicBoolean(false);
         ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(5);
@@ -30,7 +37,7 @@ public interface SchedulerAPI extends APIConfig {
             } catch (IOException e) {
                 failedToStartProgram.set(true);
             }
-        },runIn,unit);
+        },runIn,timeUnit);
         if(failedToStartProgram.get()){
             return data;
         }

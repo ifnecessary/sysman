@@ -9,7 +9,7 @@ public class OutboundData implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
     // client will track previously requested proto so no need to resend
-    private boolean craftFailed=false;
+    private boolean failed=false;
     private int dataLength=0;
     private byte[] dataBytes=null;
     private byte[] serializeObject(Object obj)throws IOException{
@@ -51,8 +51,8 @@ public class OutboundData implements Serializable {
 
     public int getLength() {return dataLength;}
     public byte[] getData() {return dataBytes;}
-    public boolean failed() {return craftFailed;}
+    public boolean isFailed() {return failed;}
     public void fail(){
-        this.craftFailed=true;
+        this.failed=true;
     }
 }

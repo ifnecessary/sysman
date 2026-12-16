@@ -11,7 +11,7 @@ public class InboundData implements Serializable {
     private static final long serialVersionUID = 1L;
     // code identifies API
     private int code;
-    private ArrayList<Object> arguments;
+    private ArrayList<Object> arguments=new ArrayList<>();
 
     public int getCode() {
         return code;

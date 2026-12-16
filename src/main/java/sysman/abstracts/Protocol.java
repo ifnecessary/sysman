@@ -12,8 +12,15 @@ public abstract class Protocol extends API {
     @Override
     public OutboundData dispatch(InboundData in, boolean net){
         int code= in.getCode();
-        BiFunction<InboundData,Boolean,OutboundData>api=apis.get(code);
-        return api.apply(in,net);
+        try {
+            BiFunction<InboundData, Boolean, OutboundData> api = apis.get(code);
+            return api.apply(in,net);
+        }catch (NullPointerException e) {
+            OutboundData outboundData = new OutboundData();
+            outboundData.fail();
+            return outboundData;
+        }
+
     }
 
     @Override

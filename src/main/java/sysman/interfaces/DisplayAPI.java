@@ -24,7 +24,7 @@ public interface DisplayAPI {
                 File file = new File(imageName);
                 ImageIO.write(scrshot, "png", file);
                 System.out.println("Screenshot has been saved to " + imageName);
-                return null;
+                return new OutboundData();
             }else{
                 OutboundData data= new OutboundData();
                 try{

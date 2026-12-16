@@ -18,28 +18,43 @@ import java.util.List;
 public interface FileAPI extends APIConfig {
     default OutboundData createFile(InboundData in, boolean isNet){
         if(!isNet)
-            locFileReadWritie(in);
-        if(valCrTermProcess(in))
+            locFileOperations(in);
+        if(!valFileOperations(in))
             return validationFail();
         String fname=in.getArguments().getFirst().toString();
         File file = new File(fname);
-        Integer status=file.exists()?1:0;
-        if(isNet){
-            OutboundData data=new OutboundData();
-            try {
-                data.init(status);
-            }catch (IOException ignored){}
-            return data;
+        try {
+            int status=file.exists()?1:0;
+            if(status==1)
+                throw new IOException("File "+fname+" already exists");
+            if(!file.createNewFile())
+                throw new IOException("Failed to create file "+fname);
+            if(isNet){
+                OutboundData d= new OutboundData();
+                d.init(1);
+                return d;
+            }
+            System.out.println("File "+fname+" created");
+            return new OutboundData();
+        } catch (IOException e) {
+            String msg=e.getMessage();
+            if(isNet){
+                OutboundData data=new OutboundData();
+                try {
+                    data.init(msg);
+                }catch (IOException ignored){}
+                return data;
+            }
+            System.out.println(msg);
+            return new OutboundData();
         }
-        String msg=status==1?"File "+fname+" has been created!":"Failed to create file "+fname;
-        System.out.println(msg);
-        return null;
+
     }
 
     default OutboundData readFile(InboundData in,boolean isNet){
         if(!isNet)
-            locFileReadWritie(in);
-        if(valCrTermProcess(in))
+            locFileOperations(in);
+        if(!valFileOperations(in))
             return validationFail();
         String path=in.getArguments().getFirst().toString();
         Path p= Paths.get(path);
@@ -55,7 +70,7 @@ public interface FileAPI extends APIConfig {
                for(String line:contentLines){
                    System.out.println(line);
                }
-               return null;
+               return new OutboundData();
            }
         } catch (IOException e) {
             if(!isNet){
@@ -71,8 +86,8 @@ public interface FileAPI extends APIConfig {
     default OutboundData getFileHash(InboundData in,boolean isNet){
        // read from config file the hash algorithm
         if(!isNet)
-            locFileHash(in);
-        if(!valFileReadWrite(in))
+            locFileOperations(in);
+        if(!valFileOperations(in))
             return  validationFail();
         String path=in.getArguments().getFirst().toString();
         String hashAlgo="SHA-256";
