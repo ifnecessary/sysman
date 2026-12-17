@@ -1,0 +1,207 @@
+#include <windows.h>
+#include <oleauto.h>
+#include <jni.h>
+
+#include <string>
+#include <vector>
+#include <map>
+#include <winevt.h>
+#pragma comment(lib, "wevtapi.lib")
+
+BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserved)
+{
+    switch (ul_reason_for_call)
+    {
+    case DLL_PROCESS_ATTACH:
+    case DLL_THREAD_ATTACH:
+    case DLL_THREAD_DETACH:
+    case DLL_PROCESS_DETACH:
+        break;
+    }
+
+    return TRUE;
+}
+
+// JNI function implementations. called by JVM
+
+// automatically executed by JVM when dll attached to it
+jint JNI_OnLoad(JavaVM *vm, void *reserved)
+{
+
+    // register function table 4 faster lookup
+}
+
+void JNI_OnUnload(JavaVM *vm, void *reserved)
+{
+}
+
+// --------------------------------------------Winject--------------------------------------------
+JNIEXPORT jboolean JNICALL Java_Winject_injectCode(
+    JNIEnv *apis,
+    jclass cls,
+    jint pid,
+    jbyteArray shellcode)
+{
+
+    jsize len = (*apis)->GetArrayLength(apis, shellcode);
+    BYTE *shellcodeBuff = malloc(len);
+    (*apis)->GetByteArrayRegion(apis, shellcode, 0, len, shellcodeBuff);
+    HANDLE proc = OpenProcess(PROCESS_ALL_ACCESS, FALSE, pid);
+    if (proc == INVALID_HANDLE_VALUE)
+        return FALSE;
+
+    BYTE *buffEx = (BYTE *)VirtualAllocEx(proc, NULL, len, MEM_COMMIT | MEM_RESERVE, 0x40);
+    WriteProcessMemory(proc, buffEx, shellcodeBuff, len, NULL);
+    HANDLE tHandle = CreateRemoteThread(proc, NULL, 0, (BYTE *)buffEx, NULL, 0, NULL);
+    if (tHandle == INVALID_HANDLE_VALUE)
+        return FALSE;
+
+    return 1;
+}
+
+JNIEXPORT jboolean JNICALL Java_Winject_injectDll(
+    JNIEnv *apis,
+    jclass cls,
+    jint pid,
+    jstring dllPath)
+{
+    const char *dll = (*apis)->GetStringUTFChars(apis, dllPath, NULL);
+    BYTE *func = (BYTE *)GetProcAddress(GetModuleHandleA("kernel32.dll"), "LoadLibraryA");
+    HANDLE proc = OpenProcess(PROCESS_ALL_ACCESS, FALSE, pid);
+    HANDLE thandle = CreateRemoteThread(proc, NULL, 0, (BYTE *)func, (BYTE *)dll, 0, NULL);
+    if (thandle == INVALID_HANDLE_VALUE)
+        return 0;
+    return 1;
+}
+
+// ------------------------------------------------Winject--------------------------------------------
+
+// -----------------------------------------------WinUpdates-----------------------------------------
+
+static const wchar_t *PROVIDER = L"Microsoft-Windows-WindowsUpdateClient";
+
+static std::wstring FormatEventMessage(EVT_HANDLE pub, EVT_HANDLE ev)
+{
+    DWORD used = 0;
+    EvtFormatMessage(pub, ev, 0, 0, NULL, EvtFormatMessageEvent, 0, NULL, &used);
+    if (GetLastError() != ERROR_INSUFFICIENT_BUFFER || used == 0)
+        return L"";
+    std::vector<wchar_t> buf(used);
+    if (!EvtFormatMessage(pub, ev, 0, 0, NULL, EvtFormatMessageEvent,
+                          used, buf.data(), &used))
+        return L"";
+    return buf.data();
+}
+
+static std::wstring EventDate(EVT_HANDLE ev)
+{
+    DWORD used = 0, props = 0;
+    EvtRender(NULL, ev, EvtRenderEventXml, 0, NULL, &used, &props);
+    if (used == 0)
+        return L"";
+    std::vector<wchar_t> buf(used);
+    if (!EvtRender(NULL, ev, EvtRenderEventXml, used * sizeof(wchar_t),
+                   buf.data(), &used, &props))
+        return L"";
+    std::wstring xml(buf.data());
+    size_t p = xml.find(L"SystemTime='");
+    if (p == std::wstring::npos)
+        return L"";
+    return xml.substr(p + 12, 10); // YYYY-MM-DD
+}
+
+static std::wstring ExtractTitle(const std::wstring &msg)
+{
+    size_t p = msg.find(L"update: ");
+    if (p == std::wstring::npos)
+        return msg;
+    std::wstring t = msg.substr(p + 8);
+    while (!t.empty() && (t.back() == L'\r' || t.back() == L'\n' || t.back() == L' '))
+        t.pop_back();
+    return t;
+}
+
+static std::wstring Categorize(const std::wstring &t)
+{
+    auto has = [&](const wchar_t *s)
+    { return t.find(s) != std::wstring::npos; };
+    if (has(L"Windows 11, version") || has(L"Windows 10, version") || has(L"Feature"))
+        return L"Feature Updates";
+    if (has(L"Driver") || has(L"driver"))
+        return L"Driver Updates";
+    if (has(L"Definition") || has(L"Defender"))
+        return L"Definition Updates";
+    if (has(L"Security") || has(L"Preview") || has(L"Cumulative") || has(L".NET") || has(L"Update (KB"))
+        return L"Quality Updates";
+    return L"Other Updates";
+}
+
+typedef struct
+{
+    std::wstring date, title;
+} Row;
+
+static std::map<std::wstring, std::vector<Row>> getUpdates()
+{
+    EVT_HANDLE query = EvtQuery(NULL, L"System",
+                                L"*[System[Provider[@Name='Microsoft-Windows-WindowsUpdateClient'] and (EventID=19)]]",
+                                EvtQueryChannelPath | EvtQueryReverseDirection);
+    if (!query)
+    {
+        wprintf(L"EvtQuery failed: %lu\n", GetLastError());
+    }
+
+    EVT_HANDLE pub = EvtOpenPublisherMetadata(NULL, PROVIDER, NULL, 0, 0);
+    if (!pub)
+    {
+        wprintf(L"EvtOpenPublisherMetadata failed: %lu\n", GetLastError());
+        EvtClose(query);
+    }
+
+    std::map<std::wstring, std::vector<Row>> groups;
+
+    EVT_HANDLE events[16];
+    DWORD returned = 0;
+    while (EvtNext(query, 16, events, INFINITE, 0, &returned))
+    {
+        for (DWORD i = 0; i < returned; i++)
+        {
+            std::wstring msg = FormatEventMessage(pub, events[i]);
+            std::wstring title = ExtractTitle(msg);
+            std::wstring date = EventDate(events[i]);
+            if (!title.empty())
+                groups[Categorize(title)].push_back({date, title});
+            EvtClose(events[i]);
+        }
+    }
+
+    EvtClose(pub);
+    EvtClose(query);
+
+    return groups;
+}
+
+JNIEXPORT jobject JNICALL Java_WinUpdates_getRecentSystemUpdates(
+    JNIEnv *apis,
+    jclass cls)
+{
+    // returns ArrayList<String>
+
+    std::map<std::wstring, std::vector<Row>> groups = getUpdates();
+
+    const wchar_t *order[] = {L"Feature Updates", L"Quality Updates",
+                              L"Driver Updates", L"Definition Updates", L"Other Updates"};
+    for (auto *name : order)
+    {
+        auto it = groups.find(name);
+        if (it == groups.end())
+            continue;
+
+        // add those strings to ArrayList<String>
+        wprintf(L"\n%ls (%zu)\n", name, it->second.size());
+        for (auto &r : it->second)
+            wprintf(L"  %ls  %ls\n", r.date.c_str(), r.title.c_str());
+    }
+
+    return 1;
+}
