@@ -6,9 +6,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.io.*;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.nio.file.*;
 import java.security.SecureRandom;
 import java.util.Arrays;
 
@@ -92,6 +90,7 @@ public interface CryptoAPI extends APIConfig {
        }
     }
 
+    // bug
     default OutboundData decryptFile(InboundData in,Boolean isNet)  {
         if(!isNet)
             locDecryptFile(in);
@@ -119,15 +118,26 @@ public interface CryptoAPI extends APIConfig {
         Cipher cipher = Cipher.getInstance(ALGORITHM);
         cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(TAG_LENGTH, iv));
         byte[] plaintext = cipher.doFinal(ciphertext);
+        // backup if writing decrypted bytes to encrypted file fails
+        Path tmp = Files.createTempFile(input.toAbsolutePath().getParent(), "dec-", ".tmp");
+        try {
+            Files.write(tmp, plaintext);
+            out_data.init(true);
+            cleanup(keyF, targetFile);
+            try {
+                Files.move(tmp, input, StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE);
+                if(!isNet) {
+                    System.out.println("Failed to write decrypted bytes to encrypted file!");
+                }
+                out_data.init(false);
 
-        FileOutputStream fos = new FileOutputStream(targetFile);
-        fos.write(plaintext);
-        fos.flush();
-        fos.close();
-
-
-        cleanup(keyF, targetFile);
-        out_data.init(true);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(tmp, input, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(tmp);
+        }
         return out_data;
     }
     catch (Exception e) {

@@ -14,7 +14,6 @@ import java.util.function.BiFunction;
 public abstract class API implements
         SystemAPI,
         DisplayAPI,
-        RegistryAPI,
         ProcessAPI,
         FileAPI,
         NetAPI,

@@ -71,4 +71,11 @@ public interface Validator {
         }
         return false;
     }
+    default boolean valProcessInjection(InboundData in){
+        ArrayList<Object> args=in.getArguments();
+        if(args.size()==2)
+            return args.get(0) instanceof String && args.get(1) instanceof String;
+
+        return false;
+    }
 }

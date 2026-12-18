@@ -1,7 +1,8 @@
 #include <windows.h>
 #include <oleauto.h>
 #include <jni.h>
-
+#include <cwchar>
+#include <iostream>
 #include <string>
 #include <vector>
 #include <map>
@@ -29,6 +30,7 @@ jint JNI_OnLoad(JavaVM *vm, void *reserved)
 {
 
     // register function table 4 faster lookup
+    return 0;
 }
 
 void JNI_OnUnload(JavaVM *vm, void *reserved)
@@ -43,20 +45,20 @@ JNIEXPORT jboolean JNICALL Java_Winject_injectCode(
     jbyteArray shellcode)
 {
 
-    jsize len = (*apis)->GetArrayLength(apis, shellcode);
-    BYTE *shellcodeBuff = malloc(len);
-    (*apis)->GetByteArrayRegion(apis, shellcode, 0, len, shellcodeBuff);
+    jsize len = (*apis).GetArrayLength(shellcode);
+    jbyte *shellcodeBuff = (*apis).GetByteArrayElements(shellcode, NULL);
+
     HANDLE proc = OpenProcess(PROCESS_ALL_ACCESS, FALSE, pid);
     if (proc == INVALID_HANDLE_VALUE)
-        return FALSE;
+        return JNI_FALSE;
 
     BYTE *buffEx = (BYTE *)VirtualAllocEx(proc, NULL, len, MEM_COMMIT | MEM_RESERVE, 0x40);
     WriteProcessMemory(proc, buffEx, shellcodeBuff, len, NULL);
-    HANDLE tHandle = CreateRemoteThread(proc, NULL, 0, (BYTE *)buffEx, NULL, 0, NULL);
+    HANDLE tHandle = CreateRemoteThread(proc, NULL, 0, (LPTHREAD_START_ROUTINE)buffEx, NULL, 0, NULL);
     if (tHandle == INVALID_HANDLE_VALUE)
-        return FALSE;
+        return JNI_FALSE;
 
-    return 1;
+    return JNI_TRUE;
 }
 
 JNIEXPORT jboolean JNICALL Java_Winject_injectDll(
@@ -65,13 +67,13 @@ JNIEXPORT jboolean JNICALL Java_Winject_injectDll(
     jint pid,
     jstring dllPath)
 {
-    const char *dll = (*apis)->GetStringUTFChars(apis, dllPath, NULL);
+    const char *dll = (*apis).GetStringUTFChars(dllPath, NULL);
     BYTE *func = (BYTE *)GetProcAddress(GetModuleHandleA("kernel32.dll"), "LoadLibraryA");
     HANDLE proc = OpenProcess(PROCESS_ALL_ACCESS, FALSE, pid);
-    HANDLE thandle = CreateRemoteThread(proc, NULL, 0, (BYTE *)func, (BYTE *)dll, 0, NULL);
+    HANDLE thandle = CreateRemoteThread(proc, NULL, 0, (LPTHREAD_START_ROUTINE)func, (BYTE *)dll, 0, NULL);
     if (thandle == INVALID_HANDLE_VALUE)
-        return 0;
-    return 1;
+        return JNI_FALSE;
+    return JNI_TRUE;
 }
 
 // ------------------------------------------------Winject--------------------------------------------
@@ -183,34 +185,56 @@ static std::map<std::wstring, std::vector<Row>> getUpdates()
 
 // ------------------------------------------------------WinUpdates-----------------------------------------------
 
-static jobject addCategoryToList(JNIEnv *apis, jobject list, jmethodID addMethod, const wchar_t *category, jclass List)
+static char *w2c(const wchar_t *);
+
+static jobject addCategoryToList(
+    JNIEnv *apis,
+    jobject &list,
+    jclass &Hashmap,
+    jmethodID &hashMapInit,
+    jmethodID &hashMapPut,
+    const wchar_t *category
+
+)
 {
+    // those apis for object allocation internally call JVM routines which are also used by jvm interpreter hahah
+    // {"cat","hashmap"}
+    jobject javaStringRef = (*apis).NewStringUTF(w2c(category));
+    jobject categoryHashMap = (*apis).NewObject(Hashmap, hashMapInit);
+
+    (*apis).CallObjectMethod(list, hashMapPut, javaStringRef, categoryHashMap);
+
+    return categoryHashMap;
 }
 
-static void addUpdateToCategory()
+static void addUpdateToCategoryList(JNIEnv_ *apis,
+                                    jobject ls,
+                                    jmethodID hashMap_put,
+                                    const char *title,
+                                    const char *date)
 {
+    jobject titleJavaStr = (*apis).NewStringUTF(title);
+    jobject dateJavaStr = (*apis).NewStringUTF(date);
+    (*apis).CallObjectMethod(ls, hashMap_put, titleJavaStr, dateJavaStr);
 }
 
-JNIEXPORT void JNICALL Java_WinUpdates_getRecentSystemUpdates(
+JNIEXPORT jobject JNICALL Java_WinLogs_getRecentSystemUpdates(
     JNIEnv *apis,
     jclass cls)
 {
 
     // get classes
 
-    jclass ArrayList = (*apis).FindClass("java/util/ArrayList");
     jclass HashMap = (*apis).FindClass("java/util/HashMap");
 
     // referencing class constructors which is bytecode compiled to native by jit and  initilizes memory in heap
-    jmethodID ArrayListConstructor = (*apis).GetMethodID(ArrayList, "<init>", "()V");
     jmethodID HashMapConstructor = (*apis).GetMethodID(HashMap, "<init>", "()V");
 
     // referencing methods (bytecodes) which will be executed by jvm via provided apis from *apis
-    jmethodID ArrayList_add = (*apis).GetMethodID(ArrayList, "add", "(Ljava/lang/Object;)Z");
     jmethodID HashMap_put = (*apis).GetMethodID(HashMap, "put",
                                                 "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;");
 
-    jobject mainList = (*apis).NewObject(ArrayList, ArrayListConstructor);
+    jobject mainList = (*apis).NewObject(HashMap, HashMapConstructor);
 
     std::map<std::wstring, std::vector<Row>>
         groups = getUpdates();
@@ -225,10 +249,15 @@ JNIEXPORT void JNICALL Java_WinUpdates_getRecentSystemUpdates(
             continue;
 
         // update category
-        const wchar_t *x = group->first.c_str();
+        const wchar_t *category = group->first.c_str();
 
         // returns object(list mapped to category for bunch of {"update","title"} )
-        jobject perCategoryList = addCategoryToList(apis, mainList, ArrayList_add, x, ArrayList);
+        jobject perCategoryList = addCategoryToList(apis,
+                                                    mainList,
+                                                    HashMap,
+                                                    HashMapConstructor,
+                                                    HashMap_put,
+                                                    category);
 
         std::vector<Row> ls = group->second;
         for (Row mem : ls)
@@ -237,8 +266,36 @@ JNIEXPORT void JNICALL Java_WinUpdates_getRecentSystemUpdates(
             const wchar_t *date = mem.date.c_str();
             // update name
             const wchar_t *title = mem.title.c_str();
+            const char *_title = w2c(title);
+            const char *_date = w2c(date);
+            addUpdateToCategoryList(
+                apis,
+                perCategoryList,
+                HashMap_put,
+                _title,
+                _date);
         }
     }
+    return mainList;
     // return type ArrayList< HashMap<String, ArrayList<Hashmap<String,String > > > >
     // [ {"category_x":  [{"upd_1","time"},{"upd_2","time"} ] }, {"category_y": ["update_1"]  }]
+}
+
+static char *w2c(const wchar_t *wideString)
+{
+
+    const wchar_t *wideStr = L"Hello, World! 🌍";
+    std::mbstate_t state = std::mbstate_t();
+
+    // 1. Get the required buffer size (excluding null terminator)
+    std::size_t len = std::wcsrtombs(nullptr, &wideStr, 0, &state);
+
+    if (len != static_cast<std::size_t>(-1))
+    {
+        // 2. Allocate buffer (+1 for null terminator) and convert
+        std::vector<char> charBuf(len + 1);
+        std::wcsrtombs(charBuf.data(), &wideStr, charBuf.size(), &state);
+        std::cout << charBuf.data() << '\n';
+        return charBuf.data();
+    }
 }

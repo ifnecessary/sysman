@@ -76,4 +76,16 @@ public interface Prompter {
         in.addArgument(filePath);
         in.addArgument(keyPath);
     }
+    default void locInjectProcess(InboundData in){
+        Scanner sc = new Scanner(System.in);
+        String pid="";
+        String toInject="";
+        System.out.println("Please provide Required arguments:");
+        System.out.println("[!] Process id:");
+        pid=sc.nextLine();
+        in.addArgument(pid);
+        System.out.println("Shellcode OR Dll path:");
+        toInject=sc.nextLine();
+        in.addArgument(toInject);
+    }
 }

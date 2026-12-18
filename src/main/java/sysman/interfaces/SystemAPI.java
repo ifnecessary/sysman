@@ -7,11 +7,13 @@ import sysman.GlobalTypes.Thread;
 import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
+import sysman.lib.Jysec.WinLogs;
+
+import javax.print.DocFlavor;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.io.*;
 import java.lang.management.*;
-import java.util.Arrays;
-import java.util.HashSet;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.awt.Toolkit;
 
@@ -86,6 +88,28 @@ public interface SystemAPI {
             }
         }
         return new OutboundData();
+    }
+
+    default OutboundData logSysUpdates(InboundData in,  boolean isNet)  {
+        HashMap<String, HashMap<String,String>> updates=WinLogs.getRecentSystemUpdates();
+        OutboundData data=new OutboundData();
+        if(isNet){
+            try {
+                data.init(updates);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+         return data;
+        }
+
+        updates.forEach((s,map)->{
+            System.out.println("---------------------------"+s+"------------------------------------");
+            System.getProperty("Update                                                  |||    Date");
+            map.forEach((k,v)->{
+                System.out.println(k+"                                     ||| "+v);
+            });
+        });
+        return data;
     }
 
 }
