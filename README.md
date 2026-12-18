@@ -13,7 +13,7 @@ TCP server that accepts commands from a single remote client.
 > features. Server mode has no authentication. Run it only on systems you own or have
 > written permission to test.
 
-## Table of contents
+## Read.me structure
 
 - [Features](#features)
 - [How it works](#how-it-works)
@@ -65,7 +65,7 @@ Each method takes an `InboundData` request and a flag that says whether the call
 over the network. The same code path serves both local and remote use. `Local` prints
 results to the console. `Server` sends them back as serialized `OutboundData`.
 
-## Project structure
+##  structure
 
 ```
 src/main/java/
@@ -82,12 +82,10 @@ src/main/java/
     └── native/              # jysec.cpp, JNI headers, and prebuilt jysec.dll
 ```
 
-## Getting started
 
 ### Requirements
 
-- JDK 21 or newer (uses `List.getFirst()` and `HexFormat`)
-- `org.jetbrains:annotations` on the classpath
+- JDK 21 
 - Windows for the native features (injection and update log) and for the DLL
 
 The repository has no build file (no Maven, Gradle, or Ant). Compile manually:
@@ -118,23 +116,14 @@ java -cp out sysman.Main net      # server mode, listens on 0.0.0.0:4444
 **Server mode** waits for one client connection, then processes requests until it
 receives code `0`.
 
-## Wire protocol
+## protocol
 
 - Requests are Java-serialized `InboundData` objects: an integer `code` and an `arguments` list.
 - Responses are Java-serialized `OutboundData` objects: a failure flag, a length, and a byte payload.
 - The server accepts one connection at a time.
 
-## Known issues
 
-- **Native calls will not link.** The DLL exports `Java_Winject_*` and `Java_WinLogs_*`, but the Java classes are in the `sysman.lib.Jysec` package, so the JVM expects `Java_sysman_lib_Jysec_Winject_*`. Loading the library succeeds, but calling a native method throws `UnsatisfiedLinkError`.
-- **Native signatures don't match.** `injectDll` takes a Java `long` PID but the C++ side uses `jint`. `injectCode` takes a Java `String` but the C++ side expects `jbyteArray`.
-- `config.json` contains an IP and port, but `Main` ignores it and hard-codes `0.0.0.0:4444`.
-- The subnet scan returns before its worker threads finish, so results can be incomplete.
-- The decrypt routine deletes the key before the decrypted data is confirmed written.
-- `Main` contains a leftover `System.getProperty` call with no effect.
-- There are no tests.
-
-## Security notes
+## Security 
 
 - Server mode binds to all interfaces with no authentication or encryption.
 - Requests are read with `ObjectInputStream` from untrusted network input. Java deserialization of untrusted data can lead to remote code execution. Switching to a fixed, non-serialized format with an allow-list would remove this risk.
@@ -143,12 +132,3 @@ receives code `0`.
 
 If you find a security issue in this project, open a private security advisory on GitHub rather than a public issue.
 
-## Background
-
-The author describes the project in `lib/description.txt`: it was built because no
-public Java library covered Windows security tasks, and the name stands for "Java
-security."
-
-## License
-
-No license file is included. All rights are reserved by the author until one is added.
