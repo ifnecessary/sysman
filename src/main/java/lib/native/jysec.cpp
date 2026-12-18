@@ -107,7 +107,7 @@ static std::wstring EventDate(EVT_HANDLE ev)
     size_t p = xml.find(L"SystemTime='");
     if (p == std::wstring::npos)
         return L"";
-    return xml.substr(p + 12, 10); // YYYY-MM-DD
+    return xml.substr(p + 12, 10);
 }
 
 static std::wstring ExtractTitle(const std::wstring &msg)
@@ -181,27 +181,64 @@ static std::map<std::wstring, std::vector<Row>> getUpdates()
     return groups;
 }
 
-JNIEXPORT jobject JNICALL Java_WinUpdates_getRecentSystemUpdates(
+// ------------------------------------------------------WinUpdates-----------------------------------------------
+
+static jobject addCategoryToList(JNIEnv *apis, jobject list, jmethodID addMethod, const wchar_t *category, jclass List)
+{
+}
+
+static void addUpdateToCategory()
+{
+}
+
+JNIEXPORT void JNICALL Java_WinUpdates_getRecentSystemUpdates(
     JNIEnv *apis,
     jclass cls)
 {
-    // returns ArrayList<String>
 
-    std::map<std::wstring, std::vector<Row>> groups = getUpdates();
+    // get classes
 
+    jclass ArrayList = (*apis).FindClass("java/util/ArrayList");
+    jclass HashMap = (*apis).FindClass("java/util/HashMap");
+
+    // referencing class constructors which is bytecode compiled to native by jit and  initilizes memory in heap
+    jmethodID ArrayListConstructor = (*apis).GetMethodID(ArrayList, "<init>", "()V");
+    jmethodID HashMapConstructor = (*apis).GetMethodID(HashMap, "<init>", "()V");
+
+    // referencing methods (bytecodes) which will be executed by jvm via provided apis from *apis
+    jmethodID ArrayList_add = (*apis).GetMethodID(ArrayList, "add", "(Ljava/lang/Object;)Z");
+    jmethodID HashMap_put = (*apis).GetMethodID(HashMap, "put",
+                                                "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;");
+
+    jobject mainList = (*apis).NewObject(ArrayList, ArrayListConstructor);
+
+    std::map<std::wstring, std::vector<Row>>
+        groups = getUpdates();
     const wchar_t *order[] = {L"Feature Updates", L"Quality Updates",
                               L"Driver Updates", L"Definition Updates", L"Other Updates"};
-    for (auto *name : order)
+    for (const wchar_t *name : order)
     {
-        auto it = groups.find(name);
-        if (it == groups.end())
+        // working on category
+        auto group = groups.find(name);
+
+        if (group == groups.end())
             continue;
 
-        // add those strings to ArrayList<String>
-        wprintf(L"\n%ls (%zu)\n", name, it->second.size());
-        for (auto &r : it->second)
-            wprintf(L"  %ls  %ls\n", r.date.c_str(), r.title.c_str());
-    }
+        // update category
+        const wchar_t *x = group->first.c_str();
 
-    return 1;
+        // returns object(list mapped to category for bunch of {"update","title"} )
+        jobject perCategoryList = addCategoryToList(apis, mainList, ArrayList_add, x, ArrayList);
+
+        std::vector<Row> ls = group->second;
+        for (Row mem : ls)
+        {
+            // update date
+            const wchar_t *date = mem.date.c_str();
+            // update name
+            const wchar_t *title = mem.title.c_str();
+        }
+    }
+    // return type ArrayList< HashMap<String, ArrayList<Hashmap<String,String > > > >
+    // [ {"category_x":  [{"upd_1","time"},{"upd_2","time"} ] }, {"category_y": ["update_1"]  }]
 }

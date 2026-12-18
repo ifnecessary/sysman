@@ -5,6 +5,7 @@ import sysman.abstracts.Backend;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.util.HashMap;
 import java.util.Scanner;
 
 public class Local extends Backend {
@@ -26,6 +27,8 @@ public class Local extends Backend {
     }
 
     public Local() {
+        HashMap<String,String> map = new HashMap<>();
+        
         instruction();
         while (true) {
             banner();
