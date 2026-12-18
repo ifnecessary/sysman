@@ -130,5 +130,4 @@ receives code `0`.
 - Process injection (codes 999 and 1000) and remote process control are high-impact capabilities. Expose the server only on isolated lab networks.
 - Encryption writes the key next to the encrypted file, so it provides no protection against anyone who can read that folder.
 
-If you find a security issue in this project, open a private security advisory on GitHub rather than a public issue.
-
+Detailed explanation in Doc.
