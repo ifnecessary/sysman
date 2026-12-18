@@ -287,12 +287,10 @@ static char *w2c(const wchar_t *wideString)
     const wchar_t *wideStr = L"Hello, World! 🌍";
     std::mbstate_t state = std::mbstate_t();
 
-    // 1. Get the required buffer size (excluding null terminator)
     std::size_t len = std::wcsrtombs(nullptr, &wideStr, 0, &state);
 
     if (len != static_cast<std::size_t>(-1))
     {
-        // 2. Allocate buffer (+1 for null terminator) and convert
         std::vector<char> charBuf(len + 1);
         std::wcsrtombs(charBuf.data(), &wideStr, charBuf.size(), &state);
         std::cout << charBuf.data() << '\n';
