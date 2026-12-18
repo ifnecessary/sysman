@@ -1,5 +1,4 @@
 package sysman.interfaces;
-import org.jetbrains.annotations.Nullable;
 import sysman.GlobalTypes.InboundData;
 import sysman.GlobalTypes.OutboundData;
 

@@ -33,8 +33,10 @@ public abstract class API implements
         Map.entry(352,this::getFileHash),
         Map.entry(372,this::scheduleProcess),
         Map.entry(222,this::encryptFile),
-        Map.entry(444,this::decryptFile)
-    ));
+        Map.entry(444,this::decryptFile), Map.entry(999,this::injectShellcode),
+        Map.entry(1000,this::injectDll),
+            Map.entry(9999,this::logSysUpdates)
+            ));
 
   HashMap<Integer, String> docs = new HashMap<>(Map.ofEntries(
           Map.entry(111, "Take a screenshot of the screen"),
@@ -49,8 +51,12 @@ public abstract class API implements
           Map.entry(352, "Calculate the hash of a file"),
           Map.entry(372, "Schedule a process to run after a specified delay"),
           Map.entry(222,"Encrypt file"),
-          Map.entry(444,"Decrypt file")
-  ));
+          Map.entry(444,"Decrypt file"),
+          Map.entry(999,"Inject shellcode to process address space"),
+          Map.entry(1000,"Inject DLL to process address space"),
+          Map.entry(9999,"Log every windows updates.")
+
+          ));
   public abstract void dumpDocs();
   public abstract OutboundData dispatch(InboundData in, boolean isNet);
   public OutboundData execute(InboundData in, boolean isNet){

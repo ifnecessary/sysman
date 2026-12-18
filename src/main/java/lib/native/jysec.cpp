@@ -9,7 +9,7 @@
 #include <winevt.h>
 #pragma comment(lib, "wevtapi.lib")
 
-BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserved)
+extern "C" BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserved)
 {
     switch (ul_reason_for_call)
     {
@@ -26,19 +26,19 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserv
 // JNI function implementations. called by JVM
 
 // automatically executed by JVM when dll attached to it
-jint JNI_OnLoad(JavaVM *vm, void *reserved)
+extern "C" jint JNI_OnLoad(JavaVM *vm, void *reserved)
 {
 
     // register function table 4 faster lookup
     return 0;
 }
 
-void JNI_OnUnload(JavaVM *vm, void *reserved)
+extern "C" void JNI_OnUnload(JavaVM *vm, void *reserved)
 {
 }
 
 // --------------------------------------------Winject--------------------------------------------
-JNIEXPORT jboolean JNICALL Java_Winject_injectCode(
+extern "C" JNIEXPORT jboolean JNICALL Java_Winject_injectCode(
     JNIEnv *apis,
     jclass cls,
     jint pid,
@@ -61,7 +61,7 @@ JNIEXPORT jboolean JNICALL Java_Winject_injectCode(
     return JNI_TRUE;
 }
 
-JNIEXPORT jboolean JNICALL Java_Winject_injectDll(
+extern "C" JNIEXPORT jboolean JNICALL Java_Winject_injectDll(
     JNIEnv *apis,
     jclass cls,
     jint pid,
@@ -218,7 +218,7 @@ static void addUpdateToCategoryList(JNIEnv_ *apis,
     (*apis).CallObjectMethod(ls, hashMap_put, titleJavaStr, dateJavaStr);
 }
 
-JNIEXPORT jobject JNICALL Java_WinLogs_getRecentSystemUpdates(
+extern "C" JNIEXPORT jobject JNICALL Java_WinLogs_getRecentSystemUpdates(
     JNIEnv *apis,
     jclass cls)
 {
